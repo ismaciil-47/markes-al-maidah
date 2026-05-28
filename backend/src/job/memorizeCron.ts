@@ -18,8 +18,16 @@ cron.schedule("0 0 * * *", async () => {
       student: {
         include: {
           user: true,
-          parent: { include: { user: true } },
-          halaqa: { include: { teacher: { include: { user: true } } } },
+          parents: {
+            include: {
+              parent: {
+                select: {
+                  user: true,
+                },
+              },
+            },
+          },
+          halaqas: { include: { teacher: { include: { user: true } } } },
         },
       },
     },

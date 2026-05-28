@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { authenticationMiddleware } from "../middlewares/auth.middleware.js";
 import { authorized } from "../middlewares/authorized.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
 import {
   changeTeacherClass,
   createClass,
@@ -16,6 +15,7 @@ import {
   getClassStudent,
   updateClass,
 } from "../controllers/class.controller.js";
+import { Role } from "../generated/prisma/index.js";
 const route = Router();
 
 const at = authorized([Role.ADMIN, Role.TEACHER]);

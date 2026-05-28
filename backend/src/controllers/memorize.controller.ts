@@ -211,7 +211,7 @@ export const getAllMemorization = async (req: AuthRequest, res: Response) => {
               name: true,
             },
           },
-          halaqa: {
+          halaqas: {
             select: {
               name: true,
             },

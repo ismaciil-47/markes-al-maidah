@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { authenticationMiddleware } from "../middlewares/auth.middleware.js";
 import { authorized } from "../middlewares/authorized.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
 import {
   createMemorizeStudent,
   deleteMemorization,
@@ -10,6 +9,7 @@ import {
   getClassMemorizationStats,
   updateMemorization,
 } from "../controllers/memorize.controller.js";
+import { Role } from "../generated/prisma/index.js";
 const route = Router();
 
 route.post(

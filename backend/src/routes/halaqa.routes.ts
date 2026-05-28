@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { authenticationMiddleware } from "../middlewares/auth.middleware.js";
 import { authorized } from "../middlewares/authorized.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
 import { createHalaqaSchemas } from "../schemas/halaqa.schemas.js";
 import { validateMiddleware } from "../middlewares/validate.middleware.js";
 import {
@@ -18,6 +17,7 @@ import {
   removeHalaqaLeader,
 } from "../controllers/haqala.controller.js";
 import { removeLeaderHalaqa } from "../controllers/student.controller.js";
+import { Role } from "../generated/prisma/index.js";
 const route = Router();
 
 route.post(

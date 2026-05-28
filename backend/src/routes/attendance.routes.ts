@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { authenticationMiddleware } from "../middlewares/auth.middleware.js";
 import { authorized } from "../middlewares/authorized.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
 import {
   deleteAttendance,
   deleteAttendanceTeacher,
@@ -12,6 +11,7 @@ import {
   updateAttedanceStudent,
   updateAttedanceTeacher,
 } from "../controllers/attendance.controller.js";
+import { Role } from "../generated/prisma/index.js";
 
 const route = Router();
 

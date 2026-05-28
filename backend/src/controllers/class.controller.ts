@@ -459,7 +459,7 @@ export const getClassStudent = async (req: AuthRequest, res: Response) => {
               image: true,
             },
           },
-          halaqa: true,
+          halaqas: true,
           memorizationTargets: {
             select: {
               status: true,

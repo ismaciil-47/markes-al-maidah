@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { authenticationMiddleware } from "../middlewares/auth.middleware.js";
 import { authorized } from "../middlewares/authorized.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
 import {
   createExam,
   deleteExam,
   getAllExams,
   updateExam,
 } from "../controllers/exam.controller.js";
+import { Role } from "../generated/prisma/index.js";
 const route = Router();
 
 route.post(
