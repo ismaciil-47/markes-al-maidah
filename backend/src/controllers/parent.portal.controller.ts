@@ -32,9 +32,25 @@ export const getParentChildren = async (req: AuthRequest, res: Response) => {
           include: {
             student: {
               include: {
-                user:   { select: { id:true, fullName:true, email:true, phone:true, image:true } },
-                class:  { select: { id:true, name:true, teacher: { include: { user: { select: { fullName:true } } } } } },
-                halaqa: { select: { id:true, name:true } },
+                user: {
+                  select: {
+                    id: true,
+                    fullName: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                  },
+                },
+                class: {
+                  select: {
+                    id: true,
+                    name: true,
+                    teacher: {
+                      include: { user: { select: { fullName: true } } },
+                    },
+                  },
+                },
+                halaqa: { select: { id: true, name: true } },
               },
             },
           },
@@ -48,13 +64,15 @@ export const getParentChildren = async (req: AuthRequest, res: Response) => {
 
     if (!parent) return shorRes(res, 404, "Parent profile not found");
 
-    const children = parent.students.map(sp => sp.student);
+    const children = parent.students.map((sp) => sp.student);
     shorRes(res, 200, "Children fetched successfully", {
       data: children,
       payments: parent.payments,
       childCount: children.length,
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id  — full detail of one child
@@ -70,32 +88,49 @@ export const getParentChildDetail = async (req: AuthRequest, res: Response) => {
     const student = await prisma.student.findUnique({
       where: { id: studentId },
       include: {
-        user:   { select: { id:true, fullName:true, email:true, phone:true, image:true, isActive:true, createdAt:true } },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            image: true,
+            isActive: true,
+            createdAt: true,
+          },
+        },
         class: {
           include: {
-            teacher: { include: { user: { select: { fullName:true, email:true } } } },
+            teacher: {
+              include: { user: { select: { fullName: true, email: true } } },
+            },
             schedules: { orderBy: { startTime: "asc" } },
-            _count: { select: { students:true, halaqas:true } },
+            _count: { select: { students: true, halaqas: true } },
           },
         },
         halaqa: {
           include: {
-            teacher: { include: { user: { select: { fullName:true } } } },
-            leader:  { include: { user: { select: { fullName:true } } } },
+            teacher: { include: { user: { select: { fullName: true } } } },
+            leader: { include: { user: { select: { fullName: true } } } },
           },
         },
-        leaderOf: { select: { id:true, name:true } },
+        leaderOf: { select: { id: true, name: true } },
       },
     });
 
     if (!student) return shorRes(res, 404, "Student not found");
 
     shorRes(res, 200, "Child details fetched", student);
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id/attendance
-export const getParentChildAttendance = async (req: AuthRequest, res: Response) => {
+export const getParentChildAttendance = async (
+  req: AuthRequest,
+  res: Response,
+) => {
   try {
     const parent = await getParentRecord(req.userId!);
     if (!parent) return shorRes(res, 404, "Parent not found");
@@ -120,20 +155,25 @@ export const getParentChildAttendance = async (req: AuthRequest, res: Response) 
       orderBy: { date: "desc" },
     });
 
-    const total   = attendance.length;
-    const present = attendance.filter(a => a.status === "PRESENT").length;
-    const absent  = total - present;
+    const total = attendance.length;
+    const present = attendance.filter((a) => a.status === "PRESENT").length;
+    const absent = total - present;
     const percentage = total > 0 ? ((present / total) * 100).toFixed(2) : "0";
 
     shorRes(res, 200, "Attendance fetched", {
       data: attendance,
       summary: { total, present, absent, percentage },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id/results
-export const getParentChildResults = async (req: AuthRequest, res: Response) => {
+export const getParentChildResults = async (
+  req: AuthRequest,
+  res: Response,
+) => {
   try {
     const parent = await getParentRecord(req.userId!);
     if (!parent) return shorRes(res, 404, "Parent not found");
@@ -144,14 +184,16 @@ export const getParentChildResults = async (req: AuthRequest, res: Response) => 
 
     const results = await prisma.result.findMany({
       where: { studentId },
-      include: { exam: { include: { class: { select: { name:true } } } } },
+      include: { exam: { include: { class: { select: { name: true } } } } },
       orderBy: { exam: { date: "desc" } },
     });
 
-    const marks   = results.map(r => r.marks);
-    const average = marks.length ? +(marks.reduce((s, m) => s + m, 0) / marks.length).toFixed(2) : 0;
+    const marks = results.map((r) => r.marks);
+    const average = marks.length
+      ? +(marks.reduce((s, m) => s + m, 0) / marks.length).toFixed(2)
+      : 0;
     const highest = marks.length ? Math.max(...marks) : 0;
-    const lowest  = marks.length ? Math.min(...marks) : 0;
+    const lowest = marks.length ? Math.min(...marks) : 0;
     let grade = "F";
     if (average >= 90) grade = "A+";
     else if (average >= 80) grade = "A";
@@ -163,11 +205,16 @@ export const getParentChildResults = async (req: AuthRequest, res: Response) => 
       data: results,
       summary: { totalExams: results.length, average, highest, lowest, grade },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id/payments
-export const getParentChildPayments = async (req: AuthRequest, res: Response) => {
+export const getParentChildPayments = async (
+  req: AuthRequest,
+  res: Response,
+) => {
   try {
     const parent = await getParentRecord(req.userId!);
     if (!parent) return shorRes(res, 404, "Parent not found");
@@ -182,21 +229,29 @@ export const getParentChildPayments = async (req: AuthRequest, res: Response) =>
       include: {
         payment: {
           include: {
-            parent: { include: { user: { select: { fullName:true } } } },
+            parent: { include: { user: { select: { fullName: true } } } },
           },
         },
       },
       orderBy: { payment: { date: "desc" } },
     });
 
-    const totalAmount  = paymentItems.reduce((s, p) => s + p.amount, 0);
-    const paidAmount   = paymentItems.filter(p => p.payment.status === "PAID").reduce((s, p) => s + p.amount, 0);
+    const totalAmount = paymentItems.reduce((s, p) => s + p.amount, 0);
+    const paidAmount = paymentItems
+      .filter((p) => p.payment.status === "PAID")
+      .reduce((s, p) => s + p.amount, 0);
 
     shorRes(res, 200, "Payments fetched", {
       data: paymentItems,
-      summary: { totalAmount, paidAmount, pendingAmount: totalAmount - paidAmount },
+      summary: {
+        totalAmount,
+        paidAmount,
+        pendingAmount: totalAmount - paidAmount,
+      },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id/subcis
@@ -212,26 +267,35 @@ export const getParentChildSubcis = async (req: AuthRequest, res: Response) => {
     const subcis = await prisma.subcis.findMany({
       where: { studentId },
       include: {
-        halaqa: { include: { teacher: { include: { user: { select: { fullName:true } } } } } },
+        halaqa: {
+          include: {
+            teacher: { include: { user: { select: { fullName: true } } } },
+          },
+        },
       },
       orderBy: { date: "desc" },
     });
 
     const levelCount = {
-      GOOD:    subcis.filter(s => s.level === "GOOD").length,
-      AVERAGE: subcis.filter(s => s.level === "AVERAGE").length,
-      BAD:     subcis.filter(s => s.level === "BAD").length,
+      GOOD: subcis.filter((s) => s.level === "GOOD").length,
+      AVERAGE: subcis.filter((s) => s.level === "AVERAGE").length,
+      BAD: subcis.filter((s) => s.level === "BAD").length,
     };
 
     shorRes(res, 200, "Subcis fetched", {
       data: subcis,
       summary: { totalSessions: subcis.length, levelCount },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/parent/child/:id/memorization
-export const getParentChildMemorization = async (req: AuthRequest, res: Response) => {
+export const getParentChildMemorization = async (
+  req: AuthRequest,
+  res: Response,
+) => {
   try {
     const parent = await getParentRecord(req.userId!);
     if (!parent) return shorRes(res, 404, "Parent not found");
@@ -243,20 +307,31 @@ export const getParentChildMemorization = async (req: AuthRequest, res: Response
     const targets = await prisma.memorizationTarget.findMany({
       where: { studentId },
       include: {
-        halaqa: { select: { name:true } },
-        class:  { select: { name:true } },
+        halaqa: { select: { name: true } },
+        class: { select: { name: true } },
       },
       orderBy: { startDate: "desc" },
     });
 
     const summary = {
-      total:      targets.length,
-      achieved:   targets.filter(t => t.status === "ACHIEVED").length,
-      inProgress: targets.filter(t => t.status === "IN_PROGRESS").length,
-      pending:    targets.filter(t => t.status === "PENDING").length,
-      failed:     targets.filter(t => t.status === "FAILED").length,
+      total: targets.length,
+      achieved: targets.filter(
+        (t: { status: string }) => t.status === "ACHIEVED",
+      ).length,
+      inProgress: targets.filter(
+        (t: { status: string }) => t.status === "IN_PROGRESS",
+      ).length,
+      pending: targets.filter((t: { status: string }) => t.status === "PENDING")
+        .length,
+      failed: targets.filter((t: { status: string }) => t.status === "FAILED")
+        .length,
     };
 
-    shorRes(res, 200, "Memorization targets fetched", { data: targets, summary });
-  } catch (error) { cathError(error, res); }
+    shorRes(res, 200, "Memorization targets fetched", {
+      data: targets,
+      summary,
+    });
+  } catch (error) {
+    cathError(error, res);
+  }
 };

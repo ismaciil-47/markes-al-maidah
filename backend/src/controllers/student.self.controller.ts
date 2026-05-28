@@ -13,7 +13,18 @@ import { shorRes, cathError } from "../constants/messages.js";
 const resolveStudent = async (userId: number) => {
   return prisma.student.findUnique({
     where: { userId },
-    include: { user: { select: { id:true, fullName:true, email:true, phone:true, image:true, role:true } } },
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          image: true,
+          role: true,
+        },
+      },
+    },
   });
 };
 
@@ -23,23 +34,40 @@ export const getMyProfile = async (req: AuthRequest, res: Response) => {
     const student = await prisma.student.findUnique({
       where: { userId: req.userId! },
       include: {
-        user: { select: { id:true, fullName:true, email:true, phone:true, image:true, role:true, isActive:true, createdAt:true } },
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            image: true,
+            role: true,
+            isActive: true,
+            createdAt: true,
+          },
+        },
         class: {
           include: {
-            teacher: { include: { user: { select: { fullName:true, email:true } } } },
-            _count: { select: { students:true, halaqas:true } },
+            teacher: {
+              include: { user: { select: { fullName: true, email: true } } },
+            },
+            _count: { select: { students: true, halaqas: true } },
           },
         },
         halaqa: {
           include: {
-            teacher: { include: { user: { select: { fullName:true } } } },
-            leader: { include: { user: { select: { fullName:true } } } },
+            teacher: { include: { user: { select: { fullName: true } } } },
+            leader: { include: { user: { select: { fullName: true } } } },
           },
         },
-        leaderOf: { select: { id:true, name:true } },
+        leaderOf: { select: { id: true, name: true } },
         parents: {
           include: {
-            parent: { include: { user: { select: { fullName:true, email:true, phone:true } } } },
+            parent: {
+              include: {
+                user: { select: { fullName: true, email: true, phone: true } },
+              },
+            },
           },
         },
       },
@@ -48,7 +76,9 @@ export const getMyProfile = async (req: AuthRequest, res: Response) => {
     if (!student) return shorRes(res, 404, "Student profile not found");
 
     shorRes(res, 200, "Profile fetched successfully", student);
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/me/attendance
@@ -73,16 +103,18 @@ export const getMyAttendance = async (req: AuthRequest, res: Response) => {
       orderBy: { date: "desc" },
     });
 
-    const total   = attendance.length;
-    const present = attendance.filter(a => a.status === "PRESENT").length;
-    const absent  = total - present;
+    const total = attendance.length;
+    const present = attendance.filter((a) => a.status === "PRESENT").length;
+    const absent = total - present;
     const percentage = total > 0 ? ((present / total) * 100).toFixed(2) : "0";
 
     shorRes(res, 200, "Attendance fetched", {
       data: attendance,
       summary: { total, present, absent, percentage },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/me/results
@@ -94,15 +126,17 @@ export const getMyResults = async (req: AuthRequest, res: Response) => {
     const results = await prisma.result.findMany({
       where: { studentId: student.id },
       include: {
-        exam: { include: { class: { select: { name:true } } } },
+        exam: { include: { class: { select: { name: true } } } },
       },
       orderBy: { exam: { date: "desc" } },
     });
 
-    const marks   = results.map(r => r.marks);
-    const average = marks.length ? +(marks.reduce((s, m) => s + m, 0) / marks.length).toFixed(2) : 0;
+    const marks = results.map((r) => r.marks);
+    const average = marks.length
+      ? +(marks.reduce((s, m) => s + m, 0) / marks.length).toFixed(2)
+      : 0;
     const highest = marks.length ? Math.max(...marks) : 0;
-    const lowest  = marks.length ? Math.min(...marks) : 0;
+    const lowest = marks.length ? Math.min(...marks) : 0;
     let grade = "F";
     if (average >= 90) grade = "A+";
     else if (average >= 80) grade = "A";
@@ -114,7 +148,9 @@ export const getMyResults = async (req: AuthRequest, res: Response) => {
       data: results,
       summary: { totalExams: results.length, average, highest, lowest, grade },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/me/subcis
@@ -129,22 +165,41 @@ export const getMySubcisProgress = async (req: AuthRequest, res: Response) => {
 
     const subcis = await prisma.subcis.findMany({
       where,
-      include: { halaqa: { include: { teacher: { include: { user: { select: { fullName:true } } } } } } },
+      include: {
+        halaqa: {
+          include: {
+            teacher: { include: { user: { select: { fullName: true } } } },
+          },
+        },
+      },
       orderBy: { date: "desc" },
     });
 
-    const juzCompleted = [...new Set(subcis.filter(s => s.status === "COMPLETED").map(s => s.juz))];
+    const juzCompleted = [
+      ...new Set(
+        subcis
+          .filter((s: { status: string }) => s.status === "COMPLETED")
+          .map((s: { juz: number | string }) => s.juz),
+      ),
+    ];
     const levelCount = {
-      GOOD:    subcis.filter(s => s.level === "GOOD").length,
-      AVERAGE: subcis.filter(s => s.level === "AVERAGE").length,
-      BAD:     subcis.filter(s => s.level === "BAD").length,
+      GOOD: subcis.filter((s) => s.level === "GOOD").length,
+      AVERAGE: subcis.filter((s) => s.level === "AVERAGE").length,
+      BAD: subcis.filter((s) => s.level === "BAD").length,
     };
 
     shorRes(res, 200, "Subcis progress fetched", {
       data: subcis,
-      summary: { totalSessions: subcis.length, juzCompleted: juzCompleted.length, juzList: juzCompleted, levelCount },
+      summary: {
+        totalSessions: subcis.length,
+        juzCompleted: juzCompleted.length,
+        juzList: juzCompleted,
+        levelCount,
+      },
     });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/me/memorization
@@ -156,14 +211,16 @@ export const getMyMemorization = async (req: AuthRequest, res: Response) => {
     const targets = await prisma.memorizationTarget.findMany({
       where: { studentId: student.id },
       include: {
-        halaqa: { select: { name:true } },
-        class:  { select: { name:true } },
+        halaqa: { select: { name: true } },
+        class: { select: { name: true } },
       },
       orderBy: { startDate: "desc" },
     });
 
     shorRes(res, 200, "Memorization targets fetched", { data: targets });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
 
 // GET /students/me/schedule
@@ -174,17 +231,20 @@ export const getMySchedule = async (req: AuthRequest, res: Response) => {
       select: { classId: true },
     });
     if (!student) return shorRes(res, 404, "Student not found");
-    if (!student.classId) return shorRes(res, 200, "No class assigned", { data: [] });
+    if (!student.classId)
+      return shorRes(res, 200, "No class assigned", { data: [] });
 
     const schedule = await prisma.classSchedule.findMany({
       where: { classId: student.classId },
       include: {
-        class:   { select: { name:true } },
-        teacher: { include: { user: { select: { fullName:true } } } },
+        class: { select: { name: true } },
+        teacher: { include: { user: { select: { fullName: true } } } },
       },
       orderBy: { startTime: "asc" },
     });
 
     shorRes(res, 200, "Schedule fetched", { data: schedule });
-  } catch (error) { cathError(error, res); }
+  } catch (error) {
+    cathError(error, res);
+  }
 };
