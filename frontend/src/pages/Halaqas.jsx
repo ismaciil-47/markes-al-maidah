@@ -258,6 +258,31 @@ export default function Halaqas() {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Halaqa name"
           />
+          <select
+            className="form-select"
+            value={form.teacherId}
+            onChange={(e) => setForm({ ...form, teacherId: e.target.value })}
+          >
+            <option value="">Select Teacher</option>
+            {teachers.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.user?.fullName}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="form-select"
+            value={form.classId}
+            onChange={(e) => setForm({ ...form, classId: e.target.value })}
+          >
+            <option value="">Select Class</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </Modal>
       )}
 

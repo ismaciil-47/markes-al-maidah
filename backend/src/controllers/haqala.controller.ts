@@ -24,7 +24,7 @@ export const createHalaqa = async (req: AuthRequest, res: Response) => {
     }
     const classE = await prisma.class.findUnique({
       where: {
-        id: teacherId,
+        id: classId,
       },
     });
 
