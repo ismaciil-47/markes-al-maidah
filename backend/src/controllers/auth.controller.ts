@@ -15,7 +15,6 @@ import type {
   IUpdateUserByAdmin,
   IUpdateUserBySelf,
 } from "../types/auth.types.js";
-import { Role } from "../generated/prisma/enums.js";
 import { generateToken } from "../services/jwt.service.js";
 import type { AuthRequest } from "../utils/auth.utlis.js";
 import { generateCode } from "../services/code.service.js";
@@ -23,6 +22,7 @@ import { sendEmail, sendEmailMessage } from "../services/sendEmail.service.js";
 import { sendWhatsApp } from "../services/whatsApp.service.js";
 import multer from "multer";
 import cloudinary from "../services/cloudinary.service.js";
+import { Role } from "../generated/prisma/index.js";
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
