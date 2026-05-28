@@ -6,7 +6,7 @@ import type {
   IMarkAttendaceStudent,
   IMarkAttendaceTeacher,
 } from "../types/attendance.types.js";
-import type { AttendanceStatus } from "../generated/prisma/enums.js";
+import type { AttendanceStatus } from "../generated/prisma/index.js";
 
 export const markAttendanceStudent = async (
   req: AuthRequest,

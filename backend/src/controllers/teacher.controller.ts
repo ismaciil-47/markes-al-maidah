@@ -3,7 +3,7 @@ import { prisma } from "../libs/prisma.js";
 import type { AuthRequest } from "../utils/auth.utlis.js";
 import { cathError, shorRes } from "../constants/messages.js";
 import type { ICreateTeacher } from "../types/teacher.types.js";
-import { Role } from "../generated/prisma/enums.js";
+import { Role } from "../generated/prisma/index.js";
 
 export const createTeacher = async (req: AuthRequest, res: Response) => {
   try {

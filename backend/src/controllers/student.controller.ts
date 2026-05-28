@@ -2,8 +2,8 @@ import type { Response } from "express";
 import type { AuthRequest } from "../utils/auth.utlis.js";
 import { cathError, shorRes } from "../constants/messages.js";
 import { prisma } from "../libs/prisma.js";
-import { Role } from "../generated/prisma/enums.js";
 import type { IUpdateStudent } from "../types/student.types.js";
+import { Role } from "../generated/prisma/index.js";
 
 export const createStudent = async (req: AuthRequest, res: Response) => {
   try {
@@ -434,6 +434,7 @@ export const getAllStudents = async (req: AuthRequest, res: Response) => {
           },
           class: true,
           halaqa: true,
+          parents: true,
         },
         orderBy: { id: "desc" },
       }),

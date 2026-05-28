@@ -99,6 +99,7 @@ export const getAllClasses = async (req: AuthRequest, res: Response) => {
               students: true,
             },
           },
+          halaqas: true,
         },
         orderBy: { id: "desc" },
       }),
