@@ -1,5 +1,5 @@
 // const BASE_URL = "http://localhost:8081/api";
-const BASE_URL = "https://markiz-server.vercel.app/api";
+const BASE_URL = "https://markiz-management-system-server.vercel.app/api";
 const getToken = () => localStorage.getItem("token");
 
 const request = async (method, path, body = null, isFormData = false) => {
