@@ -41,7 +41,7 @@ export const createSubcis = async (req: AuthRequest, res: Response) => {
             juz,
           },
           include: {
-            halaqas: {
+            halaqa: {
               select: {
                 name: true,
               },
@@ -163,7 +163,7 @@ export const getAllSubcisPending = async (req: AuthRequest, res: Response) => {
         skip,
         take: Number(limit),
         include: {
-          halaqas: {
+          halaqa: {
             include: {
               teacher: {
                 include: {

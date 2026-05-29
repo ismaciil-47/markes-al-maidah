@@ -94,12 +94,12 @@ export const getAllClasses = async (req: AuthRequest, res: Response) => {
           _count: {
             select: {
               exams: true,
-              halaqas: true,
+              halaqa: true,
               schedules: true,
               students: true,
             },
           },
-          halaqas: true,
+          halaqa: true,
         },
         orderBy: { id: "desc" },
       }),
@@ -135,7 +135,7 @@ export const getClassById = async (req: AuthRequest, res: Response) => {
       include: {
         _count: {
           select: {
-            halaqas: true,
+            halaqa: true,
             students: true,
           },
         },
@@ -459,7 +459,7 @@ export const getClassStudent = async (req: AuthRequest, res: Response) => {
               image: true,
             },
           },
-          halaqas: true,
+          halaqa: true,
           memorizationTargets: {
             select: {
               status: true,
