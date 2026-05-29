@@ -83,10 +83,11 @@ export const createStudent = async (req: AuthRequest, res: Response) => {
     const student = await prisma.$transaction(async (tx) => {
       const newStudent = await tx.student.create({
         data: {
-          userId,
+          userId: Number(userId),
           gender,
-          ...(classId && { classId }),
-          ...(halaqaId && { halaqaId }),
+
+          ...(classId ? { classId: Number(classId) } : {}),
+          ...(halaqaId ? { halaqaId: Number(halaqaId) } : {}),
         },
       });
 
