@@ -486,7 +486,7 @@ export const deleteUserByAdmin = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    if (!id) {
+    if (!id || isNaN(Number(id))) {
       shorRes(res, 400, "user ID is not provided");
       return;
     }
@@ -504,7 +504,7 @@ export const deleteUserByAdmin = async (req: Request, res: Response) => {
 
     await prisma.user.delete({
       where: {
-        id: user.id,
+        id: +id,
       },
     });
 
@@ -518,7 +518,7 @@ export const deleteUserBySelf = async (req: AuthRequest, res: Response) => {
   try {
     const id = req.userId;
 
-    if (!id) {
+    if (!id || isNaN(Number(id))) {
       shorRes(res, 400, "user ID is not provided");
       return;
     }
