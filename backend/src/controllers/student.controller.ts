@@ -113,7 +113,7 @@ export const createStudent = async (req: AuthRequest, res: Response) => {
             },
           },
           class: true,
-          halaqas: true,
+          halaqa: true,
           parents: {
             include: {
               parent: {
@@ -213,7 +213,7 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
             },
           },
           class: true,
-          halaqas: true,
+          halaqa: true,
         },
       });
       return updateStudent;
@@ -434,7 +434,7 @@ export const getAllStudents = async (req: AuthRequest, res: Response) => {
             },
           },
           class: true,
-          halaqas: true,
+          halaqa: true,
           parents: true,
         },
         orderBy: { id: "desc" },
@@ -502,7 +502,7 @@ export const getStudentById = async (req: AuthRequest, res: Response) => {
             },
           },
         },
-        halaqas: {
+        halaqa: {
           select: {
             teacher: {
               include: { user: { select: { fullName: true } } },
@@ -574,7 +574,7 @@ export const assignToClass = async (req: AuthRequest, res: Response) => {
       include: {
         user: { select: { fullName: true } },
         class: true,
-        halaqas: true,
+        halaqa: true,
       },
     });
 
@@ -645,7 +645,7 @@ export const assignToHalaqa = async (req: AuthRequest, res: Response) => {
       data: { halaqaId },
       include: {
         class: true,
-        halaqas: true,
+        halaqa: true,
         user: { select: { fullName: true } },
       },
     });
