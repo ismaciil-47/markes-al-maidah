@@ -20,7 +20,7 @@ route.post(
   createParent,
 );
 
-route.patch(
+route.put(
   "/update/:id",
   authenticationMiddleware,
   authorized([Role.ADMIN]),
