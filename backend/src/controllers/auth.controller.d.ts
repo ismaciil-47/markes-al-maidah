@@ -1,0 +1,28 @@
+import type { Response, Request } from "express";
+import type { AuthRequest } from "../utils/auth.utlis.js";
+export declare const registerUser: import("express").RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>[];
+export declare const loginUser: (req: Request, res: Response) => Promise<void>;
+export declare const whoami: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const userDeleteTemporery: (req: Request, res: Response) => Promise<void>;
+export declare const getUserRecyclePin: (req: Request, res: Response) => Promise<void>;
+export declare const restorUser: (req: Request, res: Response) => Promise<void>;
+export declare const updateUserByAdmin: (req: Request, res: Response) => Promise<void>;
+export declare const updateUserByself: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const updateSome: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const updateName: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const deleteUserByAdmin: (req: Request, res: Response) => Promise<void>;
+export declare const deleteUserBySelf: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const changeRole: (req: Request, res: Response) => Promise<void>;
+export declare const sendEmailCode: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const sendPhoneCode: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const verifyEmail: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const verfyPhone: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const verifyResetCode: (req: Request, res: Response) => Promise<void>;
+export declare const resetPassword: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const refreshToken: (req: Request, res: Response) => Promise<void>;
+export declare const sendEmailMessages: (req: Request, res: Response) => Promise<void>;
+export declare const forgetPassword: (req: Request, res: Response) => Promise<void>;
+export declare const getAllusers: (req: Request, res: Response) => Promise<void>;
+export declare const getSingleUser: (req: Request, res: Response) => Promise<void>;
+export declare const changeImage: (req: AuthRequest, res: Response) => Promise<void>;
+//# sourceMappingURL=auth.controller.d.ts.map

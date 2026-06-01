@@ -1,0 +1,21 @@
+import type { Response } from "express";
+import type { AuthRequest } from "../utils/auth.utlis.js";
+export declare const createStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const updateStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const activeStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const deActiveStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const deleteStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const getAllStudents: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const getStudentById: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const assignToClass: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const assignToHalaqa: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const linkToParent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const unLinkToParent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const getStudentParents: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const getStudentPayment: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const removeLeaderHalaqa: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const setHalaqaLeader: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const studentProgressSubcis: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const resulStudent: (req: AuthRequest, res: Response) => Promise<void>;
+export declare const getStudentAttendance: (req: AuthRequest, res: Response) => Promise<void>;
+//# sourceMappingURL=student.controller.d.ts.map

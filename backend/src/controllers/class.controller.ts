@@ -65,11 +65,16 @@ export const createClass = async (req: AuthRequest, res: Response) => {
 export const getAllClasses = async (req: AuthRequest, res: Response) => {
   try {
     const { page = 1, limit = 10, search, teacherId } = req.query;
+
     const skip = (Number(page) - 1) * Number(limit);
+
     const where: any = {};
 
     if (search) {
-      where.name = { contians: search as string, mode: "insensitive" };
+      where.name = {
+        contains: search as string,
+        mode: "insensitive",
+      };
     }
 
     if (teacherId) {
@@ -91,18 +96,23 @@ export const getAllClasses = async (req: AuthRequest, res: Response) => {
               },
             },
           },
+
+          halaqas: true,
+
           _count: {
             select: {
               exams: true,
-              halaqa: true,
+              halaqas: true,
               schedules: true,
               students: true,
             },
           },
-          halaqa: true,
         },
-        orderBy: { id: "desc" },
+        orderBy: {
+          id: "desc",
+        },
       }),
+
       prisma.class.count({ where }),
     ]);
 
@@ -116,7 +126,12 @@ export const getAllClasses = async (req: AuthRequest, res: Response) => {
       },
     });
   } catch (error) {
-    cathError(error, res);
+    console.error("GET ALL CLASSES ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
   }
 };
 
