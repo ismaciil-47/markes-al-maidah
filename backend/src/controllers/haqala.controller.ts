@@ -292,14 +292,23 @@ export const setHalaqaLeader = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { studentId } = req.body;
+
     if (!id || isNaN(Number(id))) {
       shorRes(res, 400, "fadlan id-ga xalqada sax");
       return;
     }
 
+    if (!studentId || isNaN(Number(studentId))) {
+      shorRes(res, 400, "fadlan studentId sax ah soo dir");
+      return;
+    }
+
+    const halaqaId = Number(id);
+    const sid = Number(studentId);
+
     const halaqa = await prisma.halaqa.findUnique({
       where: {
-        id: Number(id),
+        id: halaqaId,
       },
     });
 
@@ -310,26 +319,26 @@ export const setHalaqaLeader = async (req: AuthRequest, res: Response) => {
 
     const student = await prisma.student.findUnique({
       where: {
-        id: studentId,
+        id: sid,
       },
     });
 
     if (!student) {
-      shorRes(res, 404, "ardaygan mid jira maaha");
+      shorRes(res, 404, "ardaygan ma jiro");
       return;
     }
 
-    if (student.halaqaId !== Number(id)) {
-      shorRes(res, 400, "ardaygan kama tirsana xalqada");
+    if (student.halaqaId !== halaqaId) {
+      shorRes(res, 400, "ardaygan kama tirsana xalqadan");
       return;
     }
 
     const setLeader = await prisma.halaqa.update({
       where: {
-        id: Number(id),
+        id: halaqaId,
       },
       data: {
-        leaderId: studentId,
+        leaderId: sid,
       },
       include: {
         leader: {
@@ -347,10 +356,11 @@ export const setHalaqaLeader = async (req: AuthRequest, res: Response) => {
     shorRes(
       res,
       200,
-      "xalqada si guul leh ayaa lagu sameeyay alifle",
+      "hoggaamiyaha xalqada si guul leh ayaa loo beddelay",
       setLeader,
     );
   } catch (error) {
+    console.error("setHalaqaLeader Error:", error);
     cathError(error, res);
   }
 };
