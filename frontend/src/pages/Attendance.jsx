@@ -11,13 +11,19 @@ import {
 import { parseList } from "../api/helpers";
 import { useToast, ToastContainer } from "../components/Toast";
 
+const BASE = "https://markiz-management-system-server.vercel.app/api";
+const getToken = () => localStorage.getItem("token");
+
 export default function Attendance() {
   const [tab, setTab] = useState("student");
   const [classes, setClasses] = useState([]);
+  const [allStudents, setAllStudents] = useState([]); // Liiska guud ee ardayda nidaamka
+  const [teachersList, setTeachersList] = useState([]); // Liiska guud ee macallimiinta
   const [selectedClass, setSelectedClass] = useState("");
   const [attendance, setAttendance] = useState([]);
   const [teacherAttendance, setTeacherAttendance] = useState([]);
   const [loading, setLoading] = useState(false);
+
   const [markForm, setMarkForm] = useState({
     studentId: "",
     classId: "",
@@ -33,9 +39,33 @@ export default function Attendance() {
   const { toasts, addToast } = useToast();
 
   useEffect(() => {
+    // 1. Soo aqri Fasallada
     getAllClasses()
       .then((r) => setClasses(parseList(r)))
       .catch(() => {});
+
+    // 2. Soo aqri dhamaan Ardayda nidaamka (Badbaadada Dropdown-ka)
+    fetch(`${BASE}/students`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        const list = d?.data || d || [];
+        setAllStudents(Array.isArray(list) ? list : []);
+      })
+      .catch((e) => console.error("Error loading students:", e));
+
+    // 3. Soo aqri dhamaan Macallimiinta nidaamka (Si looga dhigo Select Options)
+    fetch(`${BASE}/teachers`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        const list = d?.data || d || [];
+        setTeachersList(Array.isArray(list) ? list : []);
+      })
+      .catch((e) => console.error("Error loading teachers:", e));
+
     loadTeacherAtt();
   }, []);
 
@@ -44,9 +74,7 @@ export default function Attendance() {
     setLoading(true);
     try {
       const res = await getClassStudentsAttendance(classId);
-      // returns { attendance:[...] } or { data:[...] }
-      const list = res?.attendance ?? parseList(res);
-      setAttendance(Array.isArray(list) ? list : []);
+      setAttendance(parseList(res));
     } catch (e) {
       addToast(e.message, "error");
     }
@@ -56,14 +84,13 @@ export default function Attendance() {
   const loadTeacherAtt = async () => {
     try {
       const res = await getAllTeachersAttendance();
-      const list = res?.attendance ?? parseList(res);
-      setTeacherAttendance(Array.isArray(list) ? list : []);
+      setTeacherAttendance(parseList(res));
     } catch (e) {}
   };
 
   const handleMarkStudent = async () => {
     if (!markForm.studentId || !markForm.classId)
-      return addToast("Fill all fields", "error");
+      return addToast("Please select class and student", "error");
     setSaving(true);
     try {
       await markAttendanceStudent({
@@ -72,16 +99,39 @@ export default function Attendance() {
         date: new Date(markForm.date).toISOString(),
         status: markForm.status,
       });
-      addToast("Attendance marked");
-      loadClassAtt(selectedClass || markForm.classId);
+      addToast("Student attendance marked");
+      loadClassAtt(markForm.classId);
+      setMarkForm({ ...markForm, studentId: "" });
     } catch (e) {
       addToast(e.message, "error");
     }
     setSaving(false);
   };
 
+  const handleUpdateStatus = async (id, currentStatus) => {
+    const nextStatus = currentStatus === "PRESENT" ? "ABSENT" : "PRESENT";
+    try {
+      await updateAttendanceStudent(id, { status: nextStatus });
+      addToast("Status updated");
+      loadClassAtt(selectedClass);
+    } catch (e) {
+      addToast(e.message, "error");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this attendance record?")) return;
+    try {
+      await deleteAttendance(id);
+      addToast("Record deleted");
+      loadClassAtt(selectedClass);
+    } catch (e) {
+      addToast(e.message, "error");
+    }
+  };
+
   const handleMarkTeacher = async () => {
-    if (!teacherForm.teacherId) return addToast("Enter Teacher ID", "error");
+    if (!teacherForm.teacherId) return addToast("Select Teacher", "error");
     setSaving(true);
     try {
       await markAttendanceTeacher({
@@ -91,37 +141,70 @@ export default function Attendance() {
       });
       addToast("Teacher attendance marked");
       loadTeacherAtt();
+      setTeacherForm({ ...teacherForm, teacherId: "" });
     } catch (e) {
       addToast(e.message, "error");
     }
     setSaving(false);
   };
 
-  const handleDeleteStudent = async (id) => {
-    if (!confirm("Delete this attendance record?")) return;
-    try {
-      await deleteAttendance(id);
-      addToast("Deleted");
-      loadClassAtt(selectedClass);
-    } catch (e) {
-      addToast(e.message, "error");
-    }
+  // Raadi fasalka la doortay
+  const currentClassObj = classes.find(
+    (c) => String(c.id) === String(selectedClass),
+  );
+
+  // Halkan wuxuu marka hore eegayaa ardayda fasalka ku xiran, haddii ay eber tahayna wuxuu keenayaa dhamaan ardayda nidaamka ku jirta si uusan dropdown-ku marnaba eber u noqon!
+  const classStudentsRaw =
+    currentClassObj?.Student ||
+    currentClassObj?.students ||
+    currentClassObj?.enrollments ||
+    [];
+  const classStudents =
+    classStudentsRaw.length > 0 ? parseList(classStudentsRaw) : allStudents;
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "—";
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
   };
 
-  const presentCount = attendance.filter((a) => a.status === "PRESENT").length;
-  const absentCount = attendance.length - presentCount;
-  const rate = attendance.length
-    ? Math.round((presentCount / attendance.length) * 100)
-    : 0;
+  // Helper function si shaxda loogu raadiyo magaca ardayga haddii backend-ku uu undefined soo celiyo
+  const getStudentName = (attendanceItem) => {
+    if (attendanceItem.student?.user?.fullName)
+      return attendanceItem.student.user.fullName;
+    if (attendanceItem.student?.fullName)
+      return attendanceItem.student.fullName;
+    // Haddii backend-ku uusan include soo samayn, ka raadi allStudents array-ga weyn
+    const found = allStudents.find((s) => s.id === attendanceItem.studentId);
+    return (
+      found?.user?.fullName ||
+      found?.fullName ||
+      `Student ID: #${attendanceItem.studentId}`
+    );
+  };
+
+  // Helper function si shaxda loogu raadiyo magaca macallinka
+  const getTeacherName = (attendanceItem) => {
+    if (attendanceItem.teacher?.user?.fullName)
+      return attendanceItem.teacher.user.fullName;
+    if (attendanceItem.teacher?.fullName)
+      return attendanceItem.teacher.fullName;
+    const found = teachersList.find((t) => t.id === attendanceItem.teacherId);
+    return (
+      found?.user?.fullName ||
+      found?.fullName ||
+      `Teacher ID: #${attendanceItem.teacherId}`
+    );
+  };
 
   return (
     <div className="page-wrapper">
       <ToastContainer toasts={toasts} />
       <div className="page-header">
-        <h1 className="page-title">Attendance</h1>
+        <h1 className="page-title">Attendance Management</h1>
       </div>
 
-      <div className="tabs">
+      <div className="tabs" style={{ marginBottom: "1.5rem" }}>
         <button
           className={`tab ${tab === "student" ? "active" : ""}`}
           onClick={() => setTab("student")}
@@ -136,171 +219,135 @@ export default function Attendance() {
         </button>
       </div>
 
-      {/* ── Student Tab ── */}
       {tab === "student" && (
-        <div>
-          <div className="grid-2" style={{ marginBottom: "1.5rem" }}>
-            <div className="card">
-              <div className="card-header">Mark Attendance</div>
-              <div className="form-group">
-                <label className="form-label">Class</label>
-                <select
-                  className="form-select"
-                  value={markForm.classId}
-                  onChange={(e) => {
-                    setMarkForm({ ...markForm, classId: e.target.value });
-                    setSelectedClass(e.target.value);
-                    loadClassAtt(e.target.value);
-                  }}
-                >
-                  <option value="">— Select Class —</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="form-label">Student ID</label>
-                <input
-                  className="form-input"
-                  type="number"
-                  placeholder="Enter student ID"
-                  value={markForm.studentId}
-                  onChange={(e) =>
-                    setMarkForm({ ...markForm, studentId: e.target.value })
-                  }
-                />
-              </div>
-              <div className="grid-2">
-                <div className="form-group">
-                  <label className="form-label">Date</label>
-                  <input
-                    className="form-input"
-                    type="date"
-                    value={markForm.date}
-                    onChange={(e) =>
-                      setMarkForm({ ...markForm, date: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Status</label>
-                  <select
-                    className="form-select"
-                    value={markForm.status}
-                    onChange={(e) =>
-                      setMarkForm({ ...markForm, status: e.target.value })
-                    }
-                  >
-                    <option value="PRESENT">Present</option>
-                    <option value="ABSENT">Absent</option>
-                  </select>
-                </div>
-              </div>
-              <button
-                className="btn btn-primary"
-                onClick={handleMarkStudent}
-                disabled={saving}
+        <div className="grid-2">
+          {/* Form */}
+          <div className="card" style={{ height: "fit-content" }}>
+            <div className="card-header">Mark Student</div>
+
+            <div className="form-group">
+              <label className="form-label">Class</label>
+              <select
+                className="form-select"
+                value={selectedClass}
+                onChange={(e) => {
+                  setSelectedClass(e.target.value);
+                  setMarkForm({
+                    ...markForm,
+                    classId: e.target.value,
+                    studentId: "",
+                  });
+                  loadClassAtt(e.target.value);
+                }}
               >
-                {saving ? "Marking..." : "Mark Attendance"}
-              </button>
+                <option value="">— Select Class —</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="card">
-              <div className="card-header">Class Summary</div>
-              {attendance.length === 0 ? (
-                <div
-                  style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}
-                >
-                  Select a class to view attendance records.
-                </div>
-              ) : (
-                <div>
-                  <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-                    <div
-                      style={{
-                        fontFamily: "'Cinzel',serif",
-                        fontSize: "2.5rem",
-                        fontWeight: 700,
-                        color:
-                          rate >= 75
-                            ? "var(--teal)"
-                            : rate >= 50
-                              ? "#f59e0b"
-                              : "var(--crimson)",
-                      }}
-                    >
-                      {rate}%
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: "'Cinzel',serif",
-                        fontSize: "0.65rem",
-                        color: "var(--text-muted)",
-                        letterSpacing: "0.12em",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      Attendance Rate
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      height: 8,
-                      background: "var(--bg-surface)",
-                      borderRadius: 4,
-                      overflow: "hidden",
-                      marginBottom: "0.75rem",
-                    }}
-                  >
-                    <div
-                      style={{
-                        height: "100%",
-                        width: `${rate}%`,
-                        background:
-                          rate >= 75
-                            ? "var(--teal)"
-                            : rate >= 50
-                              ? "#f59e0b"
-                              : "var(--crimson)",
-                        borderRadius: 4,
-                        transition: "width 0.4s",
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-around",
-                      fontSize: "0.85rem",
-                    }}
-                  >
-                    <span className="badge badge-success">
-                      Present: {presentCount}
-                    </span>
-                    <span className="badge badge-danger">
-                      Absent: {absentCount}
-                    </span>
-                    <span className="badge badge-neutral">
-                      Total: {attendance.length}
-                    </span>
-                  </div>
-                </div>
-              )}
+            <div className="form-group">
+              <label className="form-label">Student</label>
+              <select
+                className="form-select"
+                value={markForm.studentId}
+                onChange={(e) =>
+                  setMarkForm({ ...markForm, studentId: e.target.value })
+                }
+                disabled={!selectedClass}
+              >
+                <option value="">— Select Student —</option>
+                {classStudents.map((item) => {
+                  const s = item.student || item;
+                  const fullName =
+                    s.user?.fullName || s.fullName || `Student ID: #${s.id}`;
+                  return (
+                    <option key={item.id || s.id} value={s.id}>
+                      {fullName}
+                    </option>
+                  );
+                })}
+              </select>
             </div>
+
+            <div className="form-group">
+              <label className="form-label">Date</label>
+              <input
+                className="form-input"
+                type="date"
+                value={markForm.date}
+                onChange={(e) =>
+                  setMarkForm({ ...markForm, date: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Status</label>
+              <select
+                className="form-select"
+                value={markForm.status}
+                onChange={(e) =>
+                  setMarkForm({ ...markForm, status: e.target.value })
+                }
+              >
+                <option value="PRESENT">Present</option>
+                <option value="ABSENT">Absent</option>
+              </select>
+            </div>
+
+            <button
+              className="btn btn-primary"
+              onClick={handleMarkStudent}
+              disabled={saving || !selectedClass}
+              style={{ width: "100%" }}
+            >
+              {saving ? "Saving..." : "Save Record"}
+            </button>
           </div>
 
-          {attendance.length > 0 && (
-            <div className="card" style={{ padding: 0 }}>
+          {/* List */}
+          <div className="card" style={{ padding: 0 }}>
+            <div
+              style={{
+                padding: "1rem 1.25rem",
+                borderBottom: "1px solid var(--border)",
+              }}
+            >
+              <span
+                className="card-header"
+                style={{ margin: 0, padding: 0, border: 0 }}
+              >
+                Attendance Sheets
+              </span>
+            </div>
+
+            {loading ? (
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                <span className="spinner" />
+              </div>
+            ) : !selectedClass ? (
+              <div className="empty-state">
+                <div className="empty-state-text">
+                  Select a class to view history
+                </div>
+              </div>
+            ) : attendance.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-text">
+                  No attendance logs for this class
+                </div>
+              </div>
+            ) : (
               <div className="table-wrapper">
                 <table>
                   <thead>
                     <tr>
                       <th>Student</th>
                       <th>Date</th>
-                      <th>Day</th>
                       <th>Status</th>
                       <th>Actions</th>
                     </tr>
@@ -308,34 +355,33 @@ export default function Attendance() {
                   <tbody>
                     {attendance.map((a) => (
                       <tr key={a.id}>
-                        <td>
-                          {a.student?.user?.fullName ||
-                            `Student #${a.studentId}`}
-                        </td>
-                        <td style={{ color: "var(--text-secondary)" }}>
-                          {new Date(a.date).toLocaleDateString()}
-                        </td>
+                        <td>{getStudentName(a)}</td>
                         <td
                           style={{
-                            color: "var(--text-muted)",
-                            fontSize: "0.82rem",
+                            color: "var(--text-secondary)",
+                            fontSize: "0.85rem",
                           }}
                         >
-                          {new Date(a.date).toLocaleDateString("en", {
-                            weekday: "long",
-                          })}
+                          {formatDate(a.date)}
                         </td>
                         <td>
                           <span
                             className={`badge ${a.status === "PRESENT" ? "badge-success" : "badge-danger"}`}
+                            style={{ cursor: "pointer" }}
+                            onClick={() => handleUpdateStatus(a.id, a.status)}
+                            title="Click to toggle status"
                           >
                             {a.status}
                           </span>
                         </td>
                         <td>
                           <button
-                            className="btn btn-danger btn-sm"
-                            onClick={() => handleDeleteStudent(a.id)}
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              color: "var(--crimson)",
+                              padding: "0.2rem 0.5rem",
+                            }}
+                            onClick={() => handleDelete(a.id)}
                           >
                             Delete
                           </button>
@@ -345,59 +391,63 @@ export default function Attendance() {
                   </tbody>
                 </table>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
-      {/* ── Teacher Tab ── */}
       {tab === "teacher" && (
-        <div>
-          <div
-            className="card"
-            style={{ maxWidth: 480, marginBottom: "1.5rem" }}
-          >
+        <div className="grid-2">
+          {/* Form Macallinka - Hadda waa SELECT OPTIONS sax ah */}
+          <div className="card" style={{ height: "fit-content" }}>
             <div className="card-header">Mark Teacher Attendance</div>
+
             <div className="form-group">
-              <label className="form-label">Teacher ID</label>
-              <input
-                className="form-input"
-                type="number"
-                placeholder="Enter teacher ID"
+              <label className="form-label">Teacher</label>
+              <select
+                className="form-select"
                 value={teacherForm.teacherId}
                 onChange={(e) =>
                   setTeacherForm({ ...teacherForm, teacherId: e.target.value })
                 }
+              >
+                <option value="">— Select Teacher —</option>
+                {teachersList.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.user?.fullName || t.fullName || `Teacher #${t.id}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Date</label>
+              <input
+                className="form-input"
+                type="date"
+                value={teacherForm.date}
+                onChange={(e) =>
+                  setTeacherForm({ ...teacherForm, date: e.target.value })
+                }
               />
             </div>
-            <div className="grid-2">
-              <div className="form-group">
-                <label className="form-label">Date</label>
-                <input
-                  className="form-input"
-                  type="date"
-                  value={teacherForm.date}
-                  onChange={(e) =>
-                    setTeacherForm({ ...teacherForm, date: e.target.value })
-                  }
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">Status</label>
-                <select
-                  className="form-select"
-                  value={teacherForm.status}
-                  onChange={(e) =>
-                    setTeacherForm({ ...teacherForm, status: e.target.value })
-                  }
-                >
-                  <option value="PRESENT">Present</option>
-                  <option value="ABSENT">Absent</option>
-                </select>
-              </div>
+
+            <div className="form-group">
+              <label className="form-label">Status</label>
+              <select
+                className="form-select"
+                value={teacherForm.status}
+                onChange={(e) =>
+                  setTeacherForm({ ...teacherForm, status: e.target.value })
+                }
+              >
+                <option value="PRESENT">Present</option>
+                <option value="ABSENT">Absent</option>
+              </select>
             </div>
             <button
               className="btn btn-primary"
+              style={{ width: "100%" }}
               onClick={handleMarkTeacher}
               disabled={saving}
             >
@@ -405,8 +455,28 @@ export default function Attendance() {
             </button>
           </div>
 
-          {teacherAttendance.length > 0 && (
-            <div className="card" style={{ padding: 0 }}>
+          {/* Shaxda Macallimiinta */}
+          <div className="card" style={{ padding: 0 }}>
+            <div
+              style={{
+                padding: "1rem 1.25rem",
+                borderBottom: "1px solid var(--border)",
+              }}
+            >
+              <span
+                className="card-header"
+                style={{ margin: 0, padding: 0, border: 0 }}
+              >
+                Teacher Attendance Logs
+              </span>
+            </div>
+            {teacherAttendance.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-text">
+                  No teacher attendance logs
+                </div>
+              </div>
+            ) : (
               <div className="table-wrapper">
                 <table>
                   <thead>
@@ -419,12 +489,9 @@ export default function Attendance() {
                   <tbody>
                     {teacherAttendance.map((a) => (
                       <tr key={a.id}>
-                        <td>
-                          {a.teacher?.user?.fullName ||
-                            `Teacher #${a.teacherId}`}
-                        </td>
+                        <td>{getTeacherName(a)}</td>
                         <td style={{ color: "var(--text-secondary)" }}>
-                          {new Date(a.date).toLocaleDateString()}
+                          {formatDate(a.date)}
                         </td>
                         <td>
                           <span
@@ -438,8 +505,8 @@ export default function Attendance() {
                   </tbody>
                 </table>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </div>

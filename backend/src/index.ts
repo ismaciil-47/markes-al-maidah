@@ -22,8 +22,8 @@ const app = express();
 dotenv.config();
 
 app.use(express.json());
-app.use("/uploads", express.static("uploads"));
 app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static("uploads"));
 const corsOptions = {
   origin: [
     "http://localhost:5173",

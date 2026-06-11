@@ -1,9 +1,14 @@
 import { useState, useEffect } from "react";
 import { getNotifications, sendNotification } from "../api";
+// Hubi inaad halkan ka soo dhoofsato API-ga kuu keenaya dadka isticmaala nidaamka (e.g., getAllUsers)
+// Haddii magaca kale u yaallo api-gaaga, waad beddeli kartaa
+import { getAllUsers } from "../api";
 import { useToast, ToastContainer } from "../components/Toast";
+import { parseList } from "../api/helpers"; // Haddii api-gaagu u baahan yahay parseList
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
+  const [users, setUsers] = useState([]); // Halkaan waxaan ku kaydinaynaa liiska dadka (users)
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ title: "", message: "", userId: "" });
   const [saving, setSaving] = useState(false);
@@ -13,15 +18,25 @@ export default function Notifications() {
     setLoading(true);
     try {
       const res = await getNotifications();
-      // Returns { message, data:[...] } via shorRes
       const list = res?.data ?? [];
       setNotifications(Array.isArray(list) ? list : []);
     } catch (e) {}
     setLoading(false);
   };
 
+  // Soo dejinta dhamaan dadka isticmaala nidaamka marka boggu uu bilowdo
   useEffect(() => {
     load();
+
+    if (typeof getAllUsers === "function") {
+      getAllUsers()
+        .then((res) => {
+          // Hubi qaabka xogta api-gaagu u soo celiyo (ha ahaato res, res.data, ama parseList(res))
+          const userList = res?.data ?? parseList(res) ?? [];
+          setUsers(Array.isArray(userList) ? userList : []);
+        })
+        .catch((e) => console.error("Error loading users:", e));
+    }
   }, []);
 
   const handleSend = async () => {
@@ -77,15 +92,23 @@ export default function Notifications() {
               placeholder="Write your message here..."
             />
           </div>
+
+          {/* Halkaan waxaa laga bedelay input-kii caadiga ahaa oo laga dhigay Select Option dropdown */}
           <div className="form-group">
-            <label className="form-label">User ID (optional)</label>
-            <input
-              className="form-input"
-              type="number"
+            <label className="form-label">Recipient (User)</label>
+            <select
+              className="form-select"
               value={form.userId}
               onChange={(e) => setForm({ ...form, userId: e.target.value })}
-              placeholder="Leave blank to send to all"
-            />
+            >
+              <option value="">— Broadcast to All Users —</option>
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.fullName || u.name || `User #${u.id}`} [
+                  {u.role || "No Role"}]
+                </option>
+              ))}
+            </select>
             <div
               style={{
                 fontSize: "0.75rem",
@@ -93,9 +116,10 @@ export default function Notifications() {
                 marginTop: "0.3rem",
               }}
             >
-              Leave empty to broadcast to all users
+              Select a specific user or leave as broadcast to send to all.
             </div>
           </div>
+
           <button
             className="btn btn-primary"
             onClick={handleSend}

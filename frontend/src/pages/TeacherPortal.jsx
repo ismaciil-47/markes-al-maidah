@@ -204,30 +204,33 @@ export default function TeacherPortal() {
   const [allExams, setAllExams] = useState([]);
   const [searchStu, setSearchStu] = useState("");
 
+  const [allTeacherStudents, setAllTeacherStudents] = useState([]);
+
   const load = async (section) => {
     setLoading(true);
     try {
-      if (section === "dashboard" || !section) {
+      if (section === "dashboard") {
         const d = await tFetch("/teachers/me/dashboard");
         setDashboard(d);
       }
-      if (section === "classes" || !section) {
+      if (section === "classes") {
         const d = await tFetch("/teachers/me/classes");
-        setClasses(Array.isArray(d?.data) ? d.data : []);
+        setClasses(d);
       }
       if (section === "halaqas") {
         const d = await tFetch("/teachers/me/halaqas");
-        setHalaqas(Array.isArray(d?.data) ? d.data : []);
+        setHalaqas(d);
       }
       if (section === "students") {
         const d = await tFetch(
           `/teachers/me/students${searchStu ? `?search=${searchStu}` : ""}`,
         );
-        setStudents(Array.isArray(d?.data) ? d.data : []);
+        setStudents(d);
+        setAllTeacherStudents(parseList(d));
       }
       if (section === "schedule") {
         const d = await tFetch("/teachers/me/schedule");
-        setSchedule(Array.isArray(d?.data) ? d.data : []);
+        setSchedule(d);
       }
       if (section === "salary") {
         const d = await tFetch("/teachers/me/salary");
@@ -254,31 +257,43 @@ export default function TeacherPortal() {
         tFetch(`/teachers/me/class/${cls.id}/exams`),
         tFetch(`/teachers/me/class/${cls.id}/results`),
       ]);
-      setClassStudents(Array.isArray(stu.value?.data) ? stu.value.data : []);
 
-      setClassAttendance(Array.isArray(att.value?.data) ? att.value.data : []);
-
-      setClassExams(Array.isArray(exams.value?.data) ? exams.value.data : []);
-
-      setClassResults(
-        Array.isArray(results.value?.data) ? results.value.data : [],
-      );
-    } catch (e) {}
+      setClassStudents(parseList(stu.value));
+      setClassAttendance(parseList(att.value));
+      setClassExams(parseList(exams.value));
+      setClassResults(parseList(results.value));
+    } catch (e) {
+      addToast("Error loading class details", "error");
+    }
     setLoading(false);
   };
 
   useEffect(() => {
-    load();
     getAllExams()
       .then((r) => setAllExams(parseList(r)))
       .catch(() => {});
+
+    // Rur dhamaan ardayda
+    tFetch("/teachers/me/students")
+      .then((d) => setAllTeacherStudents(parseList(d)))
+      .catch(() => {});
+
+    // Rur dhamaan halaqada si loogu isticmaalo modal-ada
+    tFetch("/teachers/me/halaqas")
+      .then((d) => setHalaqas(d))
+      .catch(() => {});
+
+    // Rur dhamaan fasalada si loogu isticmaalo modal-ada
+    tFetch("/teachers/me/classes")
+      .then((d) => setClasses(d))
+      .catch(() => {});
   }, []);
+
   useEffect(() => {
-    if (tab !== "classDetail") load(tab);
-  }, [tab]);
-  useEffect(() => {
-    if (tab === "students") load("students");
-  }, [searchStu]);
+    if (tab !== "classDetail") {
+      load(tab);
+    }
+  }, [tab, searchStu]);
 
   const handleMarkAttendance = async () => {
     if (!attForm.studentId || !attForm.classId)
@@ -325,7 +340,7 @@ export default function TeacherPortal() {
       .split(",")
       .map((x) => parseInt(x.trim()))
       .filter((n) => !isNaN(n));
-    if (!ids.length) return addToast("Enter at least one student ID", "error");
+    if (!ids.length) return addToast("Select at least one student", "error");
     setSaving(true);
     try {
       await createSubcis({
@@ -371,7 +386,30 @@ export default function TeacherPortal() {
     { key: "attendance", label: "My Attendance", icon: "✓" },
   ];
 
-  const stats = dashboard?.stats || {};
+  const dbData = dashboard?.data || dashboard || {};
+  const stats = dbData.stats || {};
+  const teacherClasses = parseList(dbData.teacher?.classes || dbData.classes);
+  const teacherHalaqas = parseList(dbData.teacher?.halaqas || dbData.halaqas);
+
+  const classesList = parseList(classes);
+  const halaqasList = parseList(halaqas);
+  const studentsList = parseList(students);
+  const scheduleList = parseList(schedule);
+
+  const salaryData = parseList(salary);
+  const salarySummary = salary?.summary || {};
+
+  const attendanceData = parseList(attendance);
+  const attendanceSummary = attendance?.summary || {};
+
+  const selectedExamObj = allExams.find(
+    (e) => String(e.id) === String(resultForm.examId),
+  );
+  const filteredExamStudents = selectedExamObj?.classId
+    ? allTeacherStudents.filter(
+        (s) => String(s.classId) === String(selectedExamObj.classId),
+      )
+    : allTeacherStudents;
 
   return (
     <div className="page-wrapper">
@@ -388,7 +426,7 @@ export default function TeacherPortal() {
               marginTop: "0.2rem",
             }}
           >
-            {dashboard?.teacher?.user?.fullName || user?.fullName}
+            {dbData.teacher?.user?.fullName || user?.fullName}
           </div>
         </div>
         <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
@@ -505,14 +543,14 @@ export default function TeacherPortal() {
                 />
                 <Stat
                   label="Pending Subcis"
-                  value={stats.pendingSubcis || 0}
+                  value={stats.pendingSubcis || stats.pendingSubac || 0}
                   color="var(--crimson)"
                 />
               </div>
               <div className="grid-2">
                 <div className="card">
                   <div className="card-header">My Classes</div>
-                  {(dashboard?.teacher?.classes || []).map((c) => (
+                  {teacherClasses.map((c) => (
                     <div
                       key={c.id}
                       style={{
@@ -559,7 +597,7 @@ export default function TeacherPortal() {
                 </div>
                 <div className="card">
                   <div className="card-header">My Halaqas</div>
-                  {(dashboard?.teacher?.halaqas || []).map((h) => (
+                  {teacherHalaqas.map((h) => (
                     <div
                       key={h.id}
                       style={{
@@ -590,7 +628,7 @@ export default function TeacherPortal() {
                         </div>
                       </div>
                       <span className="badge badge-neutral">
-                        {h._count?.subac || 0} subcis
+                        {h._count?.subac || h._count?.subcis || 0} subcis
                       </span>
                     </div>
                   ))}
@@ -602,7 +640,7 @@ export default function TeacherPortal() {
           {/* My Classes */}
           {tab === "classes" && (
             <div className="grid-3">
-              {classes.length === 0 ? (
+              {classesList.length === 0 ? (
                 <div style={{ gridColumn: "1/-1" }}>
                   <div className="empty-state">
                     <div className="empty-state-icon">▦</div>
@@ -610,18 +648,12 @@ export default function TeacherPortal() {
                   </div>
                 </div>
               ) : (
-                classes.map((c) => (
+                classesList.map((c) => (
                   <div
                     key={c.id}
                     className="card"
                     style={{ cursor: "pointer", transition: "transform 0.15s" }}
                     onClick={() => loadClassDetail(c)}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.transform = "translateY(-2px)")
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.transform = "translateY(0)")
-                    }
                   >
                     <div
                       style={{
@@ -737,10 +769,7 @@ export default function TeacherPortal() {
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      setResultForm({ ...resultForm });
-                      setModal("result");
-                    }}
+                    onClick={() => setModal("result")}
                   >
                     Add Result
                   </button>
@@ -767,12 +796,6 @@ export default function TeacherPortal() {
                   )}
                   color="var(--gold-light)"
                 />
-              </div>
-
-              <div className="tabs" style={{ marginBottom: "1rem" }}>
-                <button className="tab active">
-                  Students ({classStudents.length})
-                </button>
               </div>
 
               <div
@@ -926,81 +949,6 @@ export default function TeacherPortal() {
                   </div>
                 </div>
               )}
-
-              {/* Exams & Results */}
-              {classResults.length > 0 && (
-                <div className="card" style={{ padding: 0 }}>
-                  <div
-                    style={{
-                      padding: "0.85rem 1.25rem",
-                      borderBottom: "1px solid var(--border)",
-                    }}
-                  >
-                    <span
-                      className="card-header"
-                      style={{ margin: 0, padding: 0, border: 0 }}
-                    >
-                      Exam Results
-                    </span>
-                  </div>
-                  {classResults.map((eg) => (
-                    <div
-                      key={eg.exam?.id}
-                      style={{
-                        padding: "1rem 1.25rem",
-                        borderBottom: "1px solid var(--border)",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          marginBottom: "0.5rem",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontFamily: "'Cinzel',serif",
-                            color: "var(--gold)",
-                            fontSize: "0.88rem",
-                          }}
-                        >
-                          {eg.exam?.name}
-                        </span>
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "1rem",
-                            fontSize: "0.82rem",
-                          }}
-                        >
-                          <span style={{ color: "var(--text-muted)" }}>
-                            Avg:{" "}
-                            <span style={{ color: "var(--teal)" }}>
-                              {eg.summary?.average}
-                            </span>
-                          </span>
-                          <span style={{ color: "var(--text-muted)" }}>
-                            High:{" "}
-                            <span style={{ color: "var(--gold)" }}>
-                              {eg.summary?.highest}
-                            </span>
-                          </span>
-                          <span style={{ color: "var(--text-muted)" }}>
-                            Low:{" "}
-                            <span style={{ color: "var(--crimson)" }}>
-                              {eg.summary?.lowest}
-                            </span>
-                          </span>
-                          <span className="badge badge-neutral">
-                            {eg.summary?.count} results
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           )}
 
@@ -1020,7 +968,7 @@ export default function TeacherPortal() {
                     </tr>
                   </thead>
                   <tbody>
-                    {halaqas.length === 0 ? (
+                    {halaqasList.length === 0 ? (
                       <tr>
                         <td colSpan={6}>
                           <div className="empty-state">
@@ -1032,7 +980,7 @@ export default function TeacherPortal() {
                         </td>
                       </tr>
                     ) : (
-                      halaqas.map((h, i) => (
+                      halaqasList.map((h, i) => (
                         <tr key={h.id}>
                           <td
                             style={{
@@ -1044,7 +992,7 @@ export default function TeacherPortal() {
                           </td>
                           <td
                             style={{
-                              color: "var(--gold)",
+                              color: "var(--teal)",
                               fontFamily: "'Cinzel',serif",
                               fontWeight: 500,
                             }}
@@ -1068,7 +1016,7 @@ export default function TeacherPortal() {
                           </td>
                           <td>
                             <span className="badge badge-warning">
-                              {h._count?.subac || 0} pending
+                              {h._count?.subac || h._count?.subcis || 0} pending
                             </span>
                           </td>
                         </tr>
@@ -1107,7 +1055,7 @@ export default function TeacherPortal() {
                       </tr>
                     </thead>
                     <tbody>
-                      {students.length === 0 ? (
+                      {studentsList.length === 0 ? (
                         <tr>
                           <td colSpan={6}>
                             <div className="empty-state">
@@ -1119,7 +1067,7 @@ export default function TeacherPortal() {
                           </td>
                         </tr>
                       ) : (
-                        students.map((s, i) => (
+                        studentsList.map((s, i) => (
                           <tr key={s.id}>
                             <td
                               style={{
@@ -1200,17 +1148,18 @@ export default function TeacherPortal() {
                     </tr>
                   </thead>
                   <tbody>
-                    {schedule.length === 0 ? (
+                    {scheduleList.length === 0 ? (
                       <tr>
                         <td colSpan={5}>
                           <div className="empty-state">
-                            <div className="empty-state-icon">⊡</div>
-                            <div className="empty-state-text">No schedule</div>
+                            <div className="empty-state-text">
+                              No schedule assigned
+                            </div>
                           </div>
                         </td>
                       </tr>
                     ) : (
-                      schedule.map((s, i) => (
+                      scheduleList.map((s, i) => (
                         <tr key={s.id}>
                           <td
                             style={{
@@ -1256,23 +1205,23 @@ export default function TeacherPortal() {
           {/* Salary */}
           {tab === "salary" && (
             <div>
-              {salary?.summary && (
+              {salarySummary && (
                 <div className="grid-3" style={{ marginBottom: "1.5rem" }}>
                   <Stat
                     label="Total Earned"
-                    value={`$${salary.summary.totalEarned?.toLocaleString()}`}
+                    value={`$${(salarySummary.totalEarned || 0).toLocaleString()}`}
                     color="var(--gold)"
                   />
                   <Stat
                     label="Total Received"
-                    value={`$${salary.summary.totalReceived?.toLocaleString()}`}
+                    value={`$${(salarySummary.totalReceived || 0).toLocaleString()}`}
                     color="var(--teal)"
                   />
                   <Stat
                     label="Outstanding"
-                    value={`$${salary.summary.outstanding?.toLocaleString()}`}
+                    value={`$${(salarySummary.outstanding || 0).toLocaleString()}`}
                     color={
-                      salary.summary.outstanding > 0
+                      salarySummary.outstanding > 0
                         ? "var(--crimson)"
                         : "var(--teal)"
                     }
@@ -1293,81 +1242,77 @@ export default function TeacherPortal() {
                       </tr>
                     </thead>
                     <tbody>
-                      {(salary?.data || []).length === 0 ? (
+                      {salaryData.length === 0 ? (
                         <tr>
                           <td colSpan={6}>
                             <div className="empty-state">
                               <div className="empty-state-text">
-                                No salary records
+                                No salary records found
                               </div>
                             </div>
                           </td>
                         </tr>
                       ) : (
-                        (Array.isArray(salary?.data) ? salary.data : []).map(
-                          (s, i) => {
-                            const rem =
-                              (s.totalSalary || 0) - (s.paidAmount || 0);
-                            return (
-                              <tr key={s.id}>
-                                <td
-                                  style={{
-                                    color: "var(--text-muted)",
-                                    fontSize: "0.82rem",
-                                  }}
+                        salaryData.map((s, i) => {
+                          const rem =
+                            (s.totalSalary || 0) - (s.paidAmount || 0);
+                          return (
+                            <tr key={s.id}>
+                              <td
+                                style={{
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.82rem",
+                                }}
+                              >
+                                {i + 1}
+                              </td>
+                              <td
+                                style={{
+                                  fontFamily: "'Cinzel',serif",
+                                  fontSize: "0.82rem",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
+                                {new Date(s.month).toLocaleString("en", {
+                                  month: "long",
+                                  year: "numeric",
+                                })}
+                              </td>
+                              <td
+                                style={{
+                                  fontFamily: "'Cinzel',serif",
+                                  color: "var(--text-primary)",
+                                }}
+                              >
+                                ${(s.totalSalary || 0).toLocaleString()}
+                              </td>
+                              <td
+                                style={{
+                                  fontFamily: "'Cinzel',serif",
+                                  color: "var(--teal)",
+                                }}
+                              >
+                                ${(s.paidAmount || 0).toLocaleString()}
+                              </td>
+                              <td
+                                style={{
+                                  color:
+                                    rem > 0 ? "var(--crimson)" : "var(--teal)",
+                                  fontFamily: "'Cinzel',serif",
+                                }}
+                              >
+                                ${rem.toLocaleString()}
+                              </td>
+                              <td>
+                                <span
+                                  className={`badge ${s.status === "PAID" ? "badge-success" : s.status === "PARTIAL" ? "badge-warning" : "badge-danger"}`}
                                 >
-                                  {i + 1}
-                                </td>
-                                <td
-                                  style={{
-                                    fontFamily: "'Cinzel',serif",
-                                    fontSize: "0.82rem",
-                                    color: "var(--text-secondary)",
-                                  }}
-                                >
-                                  {new Date(s.month).toLocaleString("en", {
-                                    month: "long",
-                                    year: "numeric",
-                                  })}
-                                </td>
-                                <td
-                                  style={{
-                                    fontFamily: "'Cinzel',serif",
-                                    color: "var(--text-primary)",
-                                  }}
-                                >
-                                  ${s.totalSalary?.toLocaleString()}
-                                </td>
-                                <td
-                                  style={{
-                                    fontFamily: "'Cinzel',serif",
-                                    color: "var(--teal)",
-                                  }}
-                                >
-                                  ${s.paidAmount?.toLocaleString()}
-                                </td>
-                                <td
-                                  style={{
-                                    color:
-                                      rem > 0
-                                        ? "var(--crimson)"
-                                        : "var(--teal)",
-                                    fontFamily: "'Cinzel',serif",
-                                  }}
-                                >
-                                  ${rem.toLocaleString()}
-                                </td>
-                                <td>
-                                  <span
-                                    className={`badge ${s.status === "PAID" ? "badge-success" : s.status === "PARTIAL" ? "badge-warning" : "badge-danger"}`}
-                                  >
-                                    {s.status}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          },
-                        )
+                                  {s.status}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
@@ -1379,28 +1324,28 @@ export default function TeacherPortal() {
           {/* My Attendance */}
           {tab === "attendance" && (
             <div>
-              {attendance?.summary && (
+              {attendanceSummary && (
                 <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
                   <Stat
                     label="Total Days"
-                    value={attendance.summary.total}
+                    value={attendanceSummary.total || 0}
                     color="var(--gold)"
                   />
                   <Stat
                     label="Present"
-                    value={attendance.summary.present}
+                    value={attendanceSummary.present || 0}
                     color="var(--teal)"
                   />
                   <Stat
                     label="Absent"
-                    value={attendance.summary.absent}
+                    value={attendanceSummary.absent || 0}
                     color="var(--crimson)"
                   />
                   <Stat
                     label="Rate"
-                    value={`${attendance.summary.percentage}%`}
+                    value={`${attendanceSummary.percentage || 0}%`}
                     color={
-                      parseFloat(attendance.summary.percentage) >= 80
+                      parseFloat(attendanceSummary.percentage) >= 80
                         ? "var(--teal)"
                         : "#f59e0b"
                     }
@@ -1418,21 +1363,18 @@ export default function TeacherPortal() {
                       </tr>
                     </thead>
                     <tbody>
-                      {(attendance?.data || []).length === 0 ? (
+                      {attendanceData.length === 0 ? (
                         <tr>
                           <td colSpan={3}>
                             <div className="empty-state">
                               <div className="empty-state-text">
-                                No attendance records
+                                No attendance records found
                               </div>
                             </div>
                           </td>
                         </tr>
                       ) : (
-                        (Array.isArray(attendance?.data)
-                          ? attendance.data
-                          : []
-                        ).map((a) => (
+                        attendanceData.map((a) => (
                           <tr key={a.id}>
                             <td style={{ color: "var(--text-secondary)" }}>
                               {new Date(a.date).toLocaleDateString("en", {
@@ -1453,7 +1395,7 @@ export default function TeacherPortal() {
                             </td>
                             <td>
                               <span
-                                className={`badge ${a.status === "PRESENT" ? "badge-success" : "badge-danger"}`}
+                                className={`badge ${a.status === "PRESENT" ? "badge-success" : "danger"}`}
                               >
                                 {a.status}
                               </span>
@@ -1504,7 +1446,7 @@ export default function TeacherPortal() {
                 }
               >
                 <option value="">— Select Class —</option>
-                {classes.map((c) => (
+                {classesList.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -1512,16 +1454,21 @@ export default function TeacherPortal() {
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Student ID</label>
-              <input
-                className="form-input"
-                type="number"
+              <label className="form-label">Student</label>
+              <select
+                className="form-select"
                 value={attForm.studentId}
                 onChange={(e) =>
                   setAttForm({ ...attForm, studentId: e.target.value })
                 }
-                placeholder="e.g. 12"
-              />
+              >
+                <option value="">— Select Student —</option>
+                {allTeacherStudents.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.user?.fullName || `Student #${s.id}`}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="form-group">
               <label className="form-label">Date</label>
@@ -1580,29 +1527,39 @@ export default function TeacherPortal() {
               className="form-select"
               value={resultForm.examId}
               onChange={(e) =>
-                setResultForm({ ...resultForm, examId: e.target.value })
+                setResultForm({
+                  ...resultForm,
+                  examId: e.target.value,
+                  studentId: "",
+                })
               }
             >
               <option value="">— Select Exam —</option>
               {allExams.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {e.name} ({e.class?.name || ""})
+                  {e.name} ({e.class?.name || "No Class"})
                 </option>
               ))}
             </select>
           </div>
           <div className="grid-2">
             <div className="form-group">
-              <label className="form-label">Student ID</label>
-              <input
-                className="form-input"
-                type="number"
+              <label className="form-label">Student</label>
+              <select
+                className="form-select"
                 value={resultForm.studentId}
                 onChange={(e) =>
                   setResultForm({ ...resultForm, studentId: e.target.value })
                 }
-                placeholder="Student ID"
-              />
+                disabled={!resultForm.examId}
+              >
+                <option value="">— Select Student —</option>
+                {filteredExamStudents.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.user?.fullName || `ID: ${s.id}`}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="form-group">
               <label className="form-label">Marks (0–100)</label>
@@ -1623,74 +1580,169 @@ export default function TeacherPortal() {
       )}
 
       {/* Create Subcis Modal */}
-      {modal === "subcis" && (
-        <Modal
-          title="New Subcis Session"
-          onClose={() => setModal(null)}
-          footer={
-            <>
-              <button
-                className="btn btn-secondary"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={handleCreateSubcis}
-                disabled={saving}
-              >
-                {saving ? "Creating..." : "Create"}
-              </button>
-            </>
-          }
-        >
-          <div className="form-group">
-            <label className="form-label">Student ID(s)</label>
-            <input
-              className="form-input"
-              value={subcisForm.studentIds}
-              onChange={(e) =>
-                setSubcisForm({ ...subcisForm, studentIds: e.target.value })
+      {modal === "subcis" &&
+        (() => {
+          const filteredStudentsList = allTeacherStudents.filter(
+            (s) =>
+              String(s.halaqaId || s.halaqa?.id) ===
+              String(subcisForm.halaqaId),
+          );
+
+          const handleCheckboxChange = (studentId, checked) => {
+            let currentIds = subcisForm.studentIds
+              ? subcisForm.studentIds
+                  .split(",")
+                  .map((x) => x.trim())
+                  .filter(Boolean)
+              : [];
+
+            if (checked) {
+              if (!currentIds.includes(String(studentId))) {
+                currentIds.push(String(studentId));
               }
-              placeholder="1, 2, 3 (comma-separated)"
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Halaqa</label>
-            <select
-              className="form-select"
-              value={subcisForm.halaqaId}
-              onChange={(e) =>
-                setSubcisForm({ ...subcisForm, halaqaId: e.target.value })
-              }
-            >
-              <option value="">— Select Halaqa —</option>
-              {halaqas.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Juz</label>
-            <select
-              className="form-select"
-              value={subcisForm.juz}
-              onChange={(e) =>
-                setSubcisForm({ ...subcisForm, juz: e.target.value })
+            } else {
+              currentIds = currentIds.filter((id) => id !== String(studentId));
+            }
+
+            setSubcisForm({ ...subcisForm, studentIds: currentIds.join(",") });
+          };
+
+          return (
+            <Modal
+              title="New Subcis Session"
+              onClose={() => setModal(null)}
+              footer={
+                <>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setModal(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handleCreateSubcis}
+                    disabled={saving}
+                  >
+                    {saving ? "Creating..." : "Create"}
+                  </button>
+                </>
               }
             >
-              {JUZ.map((j) => (
-                <option key={j} value={j}>
-                  {j}
-                </option>
-              ))}
-            </select>
-          </div>
-        </Modal>
-      )}
+              <div className="form-group">
+                <label className="form-label">Halaqa</label>
+                <select
+                  className="form-select"
+                  value={subcisForm.halaqaId}
+                  onChange={(e) =>
+                    setSubcisForm({
+                      ...subcisForm,
+                      halaqaId: e.target.value,
+                      studentIds: "",
+                    })
+                  }
+                >
+                  <option value="">— Select Halaqa —</option>
+                  {halaqasList.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {subcisForm.halaqaId && (
+                <div className="form-group">
+                  <label
+                    className="form-label"
+                    style={{ marginBottom: "0.5rem", display: "block" }}
+                  >
+                    Select Students Subcing
+                  </label>
+                  {filteredStudentsList.length === 0 ? (
+                    <div
+                      style={{
+                        color: "var(--text-muted)",
+                        fontSize: "0.85rem",
+                        fontStyle: "italic",
+                      }}
+                    >
+                      No students found in this halaqa.
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        maxHeight: "180px",
+                        overflowY: "auto",
+                        border: "1px solid rgba(200,169,110,0.15)",
+                        borderRadius: "4px",
+                        padding: "0.5rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.5rem",
+                        backgroundColor: "rgba(0,0,0,0.1)",
+                      }}
+                    >
+                      {filteredStudentsList.map((s) => {
+                        const isChecked = subcisForm.studentIds
+                          ? subcisForm.studentIds
+                              .split(",")
+                              .includes(String(s.id))
+                          : false;
+                        return (
+                          <label
+                            key={s.id}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "0.5rem",
+                              cursor: "pointer",
+                              fontSize: "0.9rem",
+                              padding: "0.25rem",
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                accentColor: "var(--gold)",
+                              }}
+                              onChange={(e) =>
+                                handleCheckboxChange(s.id, e.target.checked)
+                              }
+                            />
+                            <span>
+                              {s.user?.fullName || `Student #${s.id}`}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label">Juz</label>
+                <select
+                  className="form-select"
+                  value={subcisForm.juz}
+                  onChange={(e) =>
+                    setSubcisForm({ ...subcisForm, juz: e.target.value })
+                  }
+                >
+                  {JUZ.map((j) => (
+                    <option key={j} value={j}>
+                      {j}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </Modal>
+          );
+        })()}
 
       {/* Create Memorization Target Modal */}
       {modal === "memo" && (
@@ -1725,9 +1777,9 @@ export default function TeacherPortal() {
               }
             >
               <option value="">— Select Student —</option>
-              {students.map((s) => (
+              {allTeacherStudents.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.user?.fullName} (ID:{s.id})
+                  {s.user?.fullName || `Student #${s.id}`} (ID: {s.id})
                 </option>
               ))}
             </select>
