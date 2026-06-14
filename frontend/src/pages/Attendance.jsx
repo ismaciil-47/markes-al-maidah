@@ -7,18 +7,17 @@ import {
   getAllTeachersAttendance,
   markAttendanceTeacher,
   getAllClasses,
+  getAllTeachers, // Laga soo qaatay api.js
+  getAllStudents, // Laga soo qaatay api.js
 } from "../api";
 import { parseList } from "../api/helpers";
 import { useToast, ToastContainer } from "../components/Toast";
 
-const BASE = "https://markiz-management-system-server.vercel.app/api";
-const getToken = () => localStorage.getItem("token");
-
 export default function Attendance() {
   const [tab, setTab] = useState("student");
   const [classes, setClasses] = useState([]);
-  const [allStudents, setAllStudents] = useState([]); // Liiska guud ee ardayda nidaamka
-  const [teachersList, setTeachersList] = useState([]); // Liiska guud ee macallimiinta
+  const [allStudents, setAllStudents] = useState([]); // Dhamaan ardayda ku dhex jirta table-ka Students
+  const [teachersList, setTeachersList] = useState([]); // Dhamaan macallimiinta ku dhex jirta table-ka Teachers
   const [selectedClass, setSelectedClass] = useState("");
   const [attendance, setAttendance] = useState([]);
   const [teacherAttendance, setTeacherAttendance] = useState([]);
@@ -39,33 +38,28 @@ export default function Attendance() {
   const { toasts, addToast } = useToast();
 
   useEffect(() => {
-    // 1. Soo aqri Fasallada
+    // 1. Soo aqri fasallada guud
     getAllClasses()
       .then((r) => setClasses(parseList(r)))
       .catch(() => {});
 
-    // 2. Soo aqri dhamaan Ardayda nidaamka (Badbaadada Dropdown-ka)
-    fetch(`${BASE}/students`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        const list = d?.data || d || [];
-        setAllStudents(Array.isArray(list) ? list : []);
+    // 2. Soo aqri dhamaan ardayda nidaamka ku jirta si loogu dhasho Select-ka
+    getAllStudents()
+      .then((res) => {
+        const rawList = res?.data || res?.pagination?.data || res || [];
+        setAllStudents(parseList(rawList));
       })
       .catch((e) => console.error("Error loading students:", e));
 
-    // 3. Soo aqri dhamaan Macallimiinta nidaamka (Si looga dhigo Select Options)
-    fetch(`${BASE}/teachers`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        const list = d?.data || d || [];
-        setTeachersList(Array.isArray(list) ? list : []);
+    // 3. Soo aqri dhamaan macallimiinta nidaamka ku jirta si loogu dhasho Select-ka
+    getAllTeachers()
+      .then((res) => {
+        const rawList = res?.data || res?.pagination?.data || res || [];
+        setTeachersList(parseList(rawList));
       })
       .catch((e) => console.error("Error loading teachers:", e));
 
+    // 4. Soo aqri xaadirista macallimiinta (Logs)
     loadTeacherAtt();
   }, []);
 
@@ -148,12 +142,12 @@ export default function Attendance() {
     setSaving(false);
   };
 
-  // Raadi fasalka la doortay
+  // Sifaynta ardayda dropdown-ka geli doonta:
+  // Haddii fasalka la doortay uu backend-ka ka keeno arday u gooni ah, kuwaas ayaan mudnaanta siinaynaa.
+  // Haddii kale, waxaan isticmaalaynaa dhamaan ardayda (allStudents) si uusan foomku eber ugu muuqan.
   const currentClassObj = classes.find(
     (c) => String(c.id) === String(selectedClass),
   );
-
-  // Halkan wuxuu marka hore eegayaa ardayda fasalka ku xiran, haddii ay eber tahayna wuxuu keenayaa dhamaan ardayda nidaamka ku jirta si uusan dropdown-ku marnaba eber u noqon!
   const classStudentsRaw =
     currentClassObj?.Student ||
     currentClassObj?.students ||
@@ -168,27 +162,36 @@ export default function Attendance() {
     return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
   };
 
-  // Helper function si shaxda loogu raadiyo magaca ardayga haddii backend-ku uu undefined soo celiyo
+  // FUNCTION-KA SAXAY MAGACYADA SHAXDA ARDAYDA:
+  // Haddii uu backend-ku soo celiyo xogta ardayga, wuu aqrinayaa.
+  // Haddii kale, wuxuu ID-ga ardayga ka raadinayaa array-ga `allStudents` si uu magaciisa rasmiga ah u soo saaro.
   const getStudentName = (attendanceItem) => {
+    // 1. Isku day inaad magaca ka hesho object-ka 'student' ee ku jira attendance-ka
     if (attendanceItem.student?.user?.fullName)
       return attendanceItem.student.user.fullName;
     if (attendanceItem.student?.fullName)
       return attendanceItem.student.fullName;
-    // Haddii backend-ku uusan include soo samayn, ka raadi allStudents array-ga weyn
-    const found = allStudents.find((s) => s.id === attendanceItem.studentId);
-    return (
-      found?.user?.fullName ||
-      found?.fullName ||
-      `Student ID: #${attendanceItem.studentId}`
+
+    // 2. Haddii aysan jirin, isticmaal 'studentId' si aad uga raadiso 'allStudents' (liiska guud)
+    const found = allStudents.find(
+      (s) => String(s.id) === String(attendanceItem.studentId),
     );
+
+    // 3. Haddii la helo magaca, soo saar, haddii kale muuji ID-ga
+    if (found) {
+      return found.user?.fullName || found.fullName || `Student #${found.id}`;
+    }
+
+    return `Student ID: #${attendanceItem.studentId}`;
   };
 
-  // Helper function si shaxda loogu raadiyo magaca macallinka
+  // Function-ka saxay magacyada shaxda Macallimiinta
   const getTeacherName = (attendanceItem) => {
     if (attendanceItem.teacher?.user?.fullName)
       return attendanceItem.teacher.user.fullName;
     if (attendanceItem.teacher?.fullName)
       return attendanceItem.teacher.fullName;
+
     const found = teachersList.find((t) => t.id === attendanceItem.teacherId);
     return (
       found?.user?.fullName ||
@@ -221,7 +224,7 @@ export default function Attendance() {
 
       {tab === "student" && (
         <div className="grid-2">
-          {/* Form */}
+          {/* Form-ka Ardayda */}
           <div className="card" style={{ height: "fit-content" }}>
             <div className="card-header">Mark Student</div>
 
@@ -265,7 +268,7 @@ export default function Attendance() {
                   const fullName =
                     s.user?.fullName || s.fullName || `Student ID: #${s.id}`;
                   return (
-                    <option key={item.id || s.id} value={s.id}>
+                    <option key={s.id} value={s.id}>
                       {fullName}
                     </option>
                   );
@@ -309,7 +312,7 @@ export default function Attendance() {
             </button>
           </div>
 
-          {/* List */}
+          {/* Shaxda Xaadirista Ardayda (List) */}
           <div className="card" style={{ padding: 0 }}>
             <div
               style={{
@@ -398,7 +401,7 @@ export default function Attendance() {
 
       {tab === "teacher" && (
         <div className="grid-2">
-          {/* Form Macallinka - Hadda waa SELECT OPTIONS sax ah */}
+          {/* Form-ka Macallimiinta */}
           <div className="card" style={{ height: "fit-content" }}>
             <div className="card-header">Mark Teacher Attendance</div>
 
@@ -455,7 +458,7 @@ export default function Attendance() {
             </button>
           </div>
 
-          {/* Shaxda Macallimiinta */}
+          {/* Shaxda Xaadirista Macallimiinta */}
           <div className="card" style={{ padding: 0 }}>
             <div
               style={{

@@ -73,17 +73,25 @@ export default function Parents() {
   };
 
   const handleUpdate = async () => {
+    if (!editForm.fullName || !editForm.phone) {
+      addToast("Please fill all fields", "error");
+      return;
+    }
+
     setSaving(true);
     try {
+      // Hubi in selected.id uu jiro
+      if (!selected?.id) throw new Error("Parent ID not found");
+
       await updateParent(selected.id, {
         fullName: editForm.fullName,
         phone: editForm.phone,
       });
-      addToast("Parent updated");
+      addToast("Parent updated successfully");
       setModal(null);
-      load();
+      load(); // Dib u soo shub xogta
     } catch (e) {
-      addToast(e.message, "error");
+      addToast(e.message || "Failed to update parent", "error");
     }
     setSaving(false);
   };

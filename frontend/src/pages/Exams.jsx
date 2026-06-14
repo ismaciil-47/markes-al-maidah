@@ -6,6 +6,7 @@ import {
   getAllClasses,
   getExamResults,
   createResult,
+  getAllStudents,
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
@@ -14,6 +15,7 @@ import { useToast, ToastContainer } from "../components/Toast";
 export default function Exams() {
   const [exams, setExams] = useState([]);
   const [classes, setClasses] = useState([]);
+  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null);
   const [resultsModal, setResultsModal] = useState(false);
@@ -26,18 +28,19 @@ export default function Exams() {
 
   const load = async () => {
     setLoading(true);
-
     try {
-      const [e, c] = await Promise.all([getAllExams(), getAllClasses()]);
+      const [e, c, s] = await Promise.all([
+        getAllExams(),
+        getAllClasses(),
+        getAllStudents(),
+      ]);
 
       setExams(e?.data?.data || e?.data || []);
-
-      // FIX
       setClasses(c?.data?.data || c?.data?.classes || c?.data || []);
+      setStudents(parseList(s));
     } catch (err) {
       addToast(err.message, "error");
     }
-
     setLoading(false);
   };
 
@@ -136,125 +139,34 @@ export default function Exams() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <tr className="loading-row">
-                  <td colSpan={5}>
-                    <span className="spinner" />
+              {exams.map((e, i) => (
+                <tr key={e.id}>
+                  <td>{i + 1}</td>
+                  <td>{e.name}</td>
+                  <td>{e.class?.name || `Class #${e.classId}`}</td>
+                  <td>
+                    {e.date ? new Date(e.date).toLocaleDateString() : "—"}
+                  </td>
+                  <td>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => openResults(e)}
+                    >
+                      Results
+                    </button>
+                    <button
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(e.id)}
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
-              ) : exams.length === 0 ? (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="empty-state">
-                      <div className="empty-state-icon">◈</div>
-                      <div className="empty-state-text">No exams found</div>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                exams.map((e, i) => (
-                  <tr key={e.id}>
-                    <td
-                      style={{
-                        color: "var(--text-muted)",
-                        fontSize: "0.82rem",
-                      }}
-                    >
-                      {i + 1}
-                    </td>
-                    <td style={{ fontWeight: 500 }}>{e.name}</td>
-                    <td style={{ color: "var(--text-secondary)" }}>
-                      {e.class?.name || `Class #${e.classId}`}
-                    </td>
-                    <td
-                      style={{
-                        color: "var(--text-muted)",
-                        fontSize: "0.82rem",
-                      }}
-                    >
-                      {e.date ? new Date(e.date).toLocaleDateString() : "—"}
-                    </td>
-                    <td>
-                      <div className="action-group">
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => openResults(e)}
-                        >
-                          Results
-                        </button>
-                        <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDelete(e.id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
       </div>
-
-      {modal === "create" && (
-        <Modal
-          title="Create Exam"
-          onClose={() => setModal(null)}
-          footer={
-            <>
-              <button
-                className="btn btn-secondary"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={handleCreate}
-                disabled={saving}
-              >
-                {saving ? "Creating..." : "Create"}
-              </button>
-            </>
-          }
-        >
-          <div className="form-group">
-            <label className="form-label">Exam Name</label>
-            <input
-              className="form-input"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Mid-Term Exam"
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Class</label>
-            <select
-              className="form-select"
-              value={form.classId}
-              onChange={(e) => setForm({ ...form, classId: e.target.value })}
-            >
-              <option value="">— Select Class —</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Date</label>
-            <input
-              className="form-input"
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
-            />
-          </div>
-        </Modal>
-      )}
 
       {resultsModal && selected && (
         <Modal
@@ -275,24 +187,27 @@ export default function Exams() {
             </div>
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Student ID</label>
-                <input
-                  className="form-input"
-                  type="number"
+                <label className="form-label">Student</label>
+                <select
+                  className="form-select"
                   value={resultForm.studentId}
                   onChange={(e) =>
                     setResultForm({ ...resultForm, studentId: e.target.value })
                   }
-                  placeholder="e.g. 12"
-                />
+                >
+                  <option value="">— Select Student —</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.user?.fullName || s.fullName || `Student #${s.id}`}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="form-group">
                 <label className="form-label">Marks</label>
                 <input
                   className="form-input"
                   type="number"
-                  min="0"
-                  max="100"
                   value={resultForm.marks}
                   onChange={(e) =>
                     setResultForm({ ...resultForm, marks: e.target.value })
@@ -309,13 +224,8 @@ export default function Exams() {
               {saving ? "Adding..." : "Add Result"}
             </button>
           </div>
-
-          {examResults.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-text">No results yet</div>
-            </div>
-          ) : (
-            <table style={{ width: "100%" }}>
+          <div className="table-wrapper">
+            <table>
               <thead>
                 <tr>
                   <th>Student</th>
@@ -324,55 +234,66 @@ export default function Exams() {
                 </tr>
               </thead>
               <tbody>
-                {examResults.map((r) => {
-                  const g =
-                    r.marks >= 90
-                      ? "A+"
-                      : r.marks >= 80
+                {examResults.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      {r.student?.user?.fullName || `Student #${r.studentId}`}
+                    </td>
+                    <td>{r.marks}</td>
+                    <td>
+                      {r.marks >= 90
                         ? "A"
-                        : r.marks >= 70
+                        : r.marks >= 80
                           ? "B"
-                          : r.marks >= 60
+                          : r.marks >= 70
                             ? "C"
-                            : "F";
-                  const gc =
-                    r.marks >= 70
-                      ? "var(--teal)"
-                      : r.marks >= 60
-                        ? "#f59e0b"
-                        : "var(--crimson)";
-                  return (
-                    <tr key={r.id}>
-                      <td>
-                        {r.student?.user?.fullName || `Student #${r.studentId}`}
-                      </td>
-                      <td
-                        style={{
-                          fontFamily: "'Cinzel',serif",
-                          fontWeight: 600,
-                          color: gc,
-                        }}
-                      >
-                        {r.marks}
-                      </td>
-                      <td>
-                        <span
-                          style={{
-                            fontFamily: "'Cinzel',serif",
-                            fontWeight: 700,
-                            color: gc,
-                            fontSize: "1rem",
-                          }}
-                        >
-                          {g}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
+                            : "F"}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-          )}
+          </div>
+        </Modal>
+      )}
+
+      {modal === "create" && (
+        <Modal title="Create New Exam" onClose={() => setModal(null)}>
+          <div className="form-group">
+            <label className="form-label">Exam Name</label>
+            <input
+              className="form-input"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Class</label>
+            <select
+              className="form-select"
+              value={form.classId}
+              onChange={(e) => setForm({ ...form, classId: e.target.value })}
+            >
+              <option value="">Select Class</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Date</label>
+            <input
+              type="date"
+              className="form-input"
+              value={form.date}
+              onChange={(e) => setForm({ ...form, date: e.target.value })}
+            />
+          </div>
+          <button className="btn btn-primary" onClick={handleCreate}>
+            Create Exam
+          </button>
         </Modal>
       )}
     </div>

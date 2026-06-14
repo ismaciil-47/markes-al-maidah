@@ -69,9 +69,10 @@ export default function ParentPortal() {
     const load = async () => {
       setLoading(true);
       try {
+        // Backend: { message, data: { data: [...], payments: [...] } }
         const res = await tFetch("/students/parent/children");
-        setChildren(Array.isArray(res.data) ? res.data : []);
-        setPayments(Array.isArray(res.payments) ? res.payments : []);
+        setChildren(Array.isArray(res.data?.data) ? res.data.data : []);
+        setPayments(Array.isArray(res.data?.payments) ? res.data.payments : []);
       } catch (e) {
         addToast(e.message, "error");
       }
@@ -95,13 +96,27 @@ export default function ParentPortal() {
         tFetch(`/students/parent/child/${child.id}/subcis`),
         tFetch(`/students/parent/child/${child.id}/memorization`),
       ]);
+      // Each endpoint: { message, data: { data:[...], summary:{...} } }
+      // detail endpoint: { message, data: { student:{...} } } or flat
+      const toNested = (settled) => {
+        if (settled.status !== "fulfilled" || !settled.value) return null;
+        const v = settled.value;
+        // Normalize to { data: [...], summary: {...} }
+        return {
+          data: v.data?.data ?? (Array.isArray(v.data) ? v.data : []),
+          summary: v.data?.summary ?? null,
+        };
+      };
       setChildData({
-        detail: detail.value || null,
-        attendance: att.value || null,
-        results: res.value || null,
-        payments: pay.value || null,
-        subcis: sub.value || null,
-        memorization: mem.value || null,
+        detail:
+          detail.status === "fulfilled"
+            ? (detail.value?.data?.data ?? detail.value?.data ?? detail.value)
+            : null,
+        attendance: toNested(att),
+        results: toNested(res),
+        payments: toNested(pay),
+        subcis: toNested(sub),
+        memorization: toNested(mem),
       });
     } catch (e) {
       addToast(e.message, "error");
@@ -110,15 +125,25 @@ export default function ParentPortal() {
   };
 
   const student = childData.detail || selectedChild;
-  const att = childData.attendance?.data || [];
+  const att = Array.isArray(childData.attendance?.data)
+    ? childData.attendance.data
+    : [];
   const attSum = childData.attendance?.summary || null;
-  const results = childData.results?.data || [];
+  const results = Array.isArray(childData.results?.data)
+    ? childData.results.data
+    : [];
   const resultSum = childData.results?.summary || null;
-  const payItems = childData.payments?.data || [];
+  const payItems = Array.isArray(childData.payments?.data)
+    ? childData.payments.data
+    : [];
   const paySum = childData.payments?.summary || null;
-  const subcis = childData.subcis?.data || [];
+  const subcis = Array.isArray(childData.subcis?.data)
+    ? childData.subcis.data
+    : [];
   const subcisSum = childData.subcis?.summary || null;
-  const memoItems = childData.memorization?.data || [];
+  const memoItems = Array.isArray(childData.memorization?.data)
+    ? childData.memorization.data
+    : [];
   const memoSum = childData.memorization?.summary || null;
 
   const attRate = attSum ? parseFloat(attSum.percentage) : 0;

@@ -1,5 +1,5 @@
-// const BASE_URL = "http://localhost:8081/api";
-const BASE_URL = "https://markiz-management-system-server.vercel.app/api";
+const BASE_URL = "http://localhost:8081/api";
+// const BASE_URL = "https://markiz-management-system-server.vercel.app/api";
 const getToken = () => localStorage.getItem("token");
 
 const request = async (method, path, body = null, isFormData = false) => {
@@ -221,7 +221,7 @@ export const getAllParents = () => request("GET", "/parents/getAll");
 export const getParentById = (id) =>
   request("GET", `/parents/getParentById/${id}`);
 export const updateParent = (id, b) =>
-  request("PATCH", `/parents/update/${id}`, b);
+  request("PUT", `/parents/update/${id}`, b);
 export const deleteParent = (id) => request("DELETE", `/parents/delete/${id}`);
 export const getStudentParent = (id) =>
   request("GET", `/parents/getParenstStudents/${id}`);

@@ -512,16 +512,29 @@ function HalaqaReport() {
                 <tr>
                   <td colSpan={10}>
                     <div className="empty-state">
-                      <div className="empty-state-text">No halaqas</div>
+                      <div className="empty-state-text">No halaqas found</div>
                     </div>
                   </td>
                 </tr>
               ) : (
                 halaqas.map((h, i) => {
+                  // Halkan ayaan xogta ka soo saaraynaa. Waxaan ku darnay '|| []' si aanu error u dhicin
                   const prog = progress[h.id] || [];
-                  const good = prog.filter((s) => s.level === "GOOD").length;
-                  const avg = prog.filter((s) => s.level === "AVERAGE").length;
-                  const bad = prog.filter((s) => s.level === "BAD").length;
+
+                  // Debug: Haddii aadan arkayn wax, fadlan console-ka fiiri xogtan
+                  // console.log(`Halaqa ${h.name} progress:`, prog);
+
+                  // Waxaan u beddelaynaa .toUpperCase() si aysan dhibaato u keenin "Good" vs "GOOD"
+                  const good = prog.filter(
+                    (s) => (s.level || "").toUpperCase() === "GOOD",
+                  ).length;
+                  const avg = prog.filter(
+                    (s) => (s.level || "").toUpperCase() === "AVERAGE",
+                  ).length;
+                  const bad = prog.filter(
+                    (s) => (s.level || "").toUpperCase() === "BAD",
+                  ).length;
+
                   return (
                     <tr key={h.id}>
                       <td

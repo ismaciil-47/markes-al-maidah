@@ -96,30 +96,47 @@ export default function StudentPortal() {
   }, []);
 
   // Lazy-load tab data on first visit
+  // Backend response shape: { message, data: { data: [...], summary: {...} } }
   useEffect(() => {
-    if (loaded[tab]) return;
+    if (tab === "profile" || loaded[tab]) return;
     const loadTab = async () => {
       setTabLoading(true);
       try {
         if (tab === "attendance") {
           const res = await tFetch("/students/me/attendance");
-          setAttendance(res);
+          setAttendance({
+            data: res.data?.data ?? [],
+            summary: res.data?.summary ?? null,
+          });
         } else if (tab === "results") {
           const res = await tFetch("/students/me/results");
-          setResults(res);
+          setResults({
+            data: res.data?.data ?? [],
+            summary: res.data?.summary ?? null,
+          });
         } else if (tab === "subcis") {
           const res = await tFetch("/students/me/subcis");
-          setSubcis(res);
+          setSubcis({
+            data: res.data?.data ?? [],
+            summary: res.data?.summary ?? null,
+          });
         } else if (tab === "memorization") {
           const res = await tFetch("/students/me/memorization");
-          setMemorization(res);
+          setMemorization({
+            data: res.data?.data ?? [],
+            summary: res.data?.summary ?? null,
+          });
         } else if (tab === "schedule") {
           const res = await tFetch("/students/me/schedule");
-          setSchedule(res);
+          setSchedule({
+            data: res.data?.data ?? [],
+            summary: res.data?.summary ?? null,
+          });
         }
         setLoaded((prev) => ({ ...prev, [tab]: true }));
       } catch (e) {
         addToast(e.message, "error");
+        setLoaded((prev) => ({ ...prev, [tab]: true }));
       }
       setTabLoading(false);
     };
