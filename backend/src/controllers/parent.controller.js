@@ -8,7 +8,7 @@ export const createParent = async (req, res) => {
             shorRes(res, 400, "fadlan id-ga sax");
             return;
         }
-        const user = await prisma.user.findUnique({
+        const user = await prisma.user.findUnique({ 
             where: {
                 id: userId,
             },

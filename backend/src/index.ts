@@ -1,6 +1,10 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+
+// Soo rarista Configuration-ka (Waa inay ugu sarreysaa)
+dotenv.config();
+
 import userRouter from "./routes/auth.routes.js";
 import teacherRoute from "./routes/teacher.routes.js";
 import studentRouter from "./routes/student.routes.js";
@@ -18,12 +22,10 @@ import notification from "./routes/notification.routes.js";
 import results from "./routes/result.routes.js";
 
 import "./job/memorizeCron.js";
-const app = express();
-dotenv.config();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use("/uploads", express.static("uploads"));
+const app = express();
+
+// 1. CORS OPTIONS (Waa inay ka sarreeyaan dhamaan xogaha kale iyo routes-ka)
 const corsOptions = {
   origin: [
     "http://localhost:5173",
@@ -35,7 +37,14 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+app.options("*", cors(corsOptions)); // Tani waxay xallisaa dhibaatada badanaa ka dhalata PUT/DELETE (Edit-ka)
 
+// 2. MIDDLEWARES-KA XOGTA
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static("uploads"));
+
+// 3. API ROUTES
 app.use("/api/users", userRouter);
 app.use("/api/teachers", teacherRoute);
 app.use("/api/students", studentRouter);
@@ -52,8 +61,10 @@ app.use("/api/attendances", atttendance);
 app.use("/api/notifications", notification);
 app.use("/api/results", results);
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
+// 4. SERVER PORT
+const PORT = process.env.PORT || 8081;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
 });
 
 export default app;
