@@ -1,6 +1,6 @@
 import argon2 from "argon2";
 import { prisma } from "../src/libs/prisma.js";
-import { Role } from "../src/generated/prisma/enums.js";
+import { Role } from "../src/generated/prisma/index.js";
 
 async function main() {
   const hashedPassword = await argon2.hash("12345678");

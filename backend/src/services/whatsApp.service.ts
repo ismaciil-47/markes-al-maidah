@@ -1,8 +1,8 @@
 import twilio from "twilio";
 
 const client = twilio(
-  process.env.TWILIO_ACCOUNT_SID!,
-  process.env.TWILIO_AUTH_TOKEN!,
+  process.env.TWILIO_ACCOUNT_SID || process.env.TWILLIO_ACCOUNT_SID!,
+  process.env.TWILIO_AUTH_TOKEN || process.env.TWILLIO_AUTH_TOKEN!,
 );
 
 export const sendWhatsApp = async (phone: string, message: string) => {
@@ -30,7 +30,8 @@ export const sendWhatsApp = async (phone: string, message: string) => {
 
     await client.messages.create({
       body: message,
-      from: process.env.TWILIO_WHATSAPP_NUMBER!,
+      from: process.env.TWILIO_WHATSAPP_NUMBER ||
+        process.env.TWILLIO_WHATSAPP_NUMBER!,
       to,
     });
 

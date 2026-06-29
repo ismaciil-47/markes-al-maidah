@@ -72,7 +72,7 @@ export const createTeacher = async (req: AuthRequest, res: Response) => {
 
 export const updateTeacher = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = req.params.id ?? req.body.id ?? req.body.teacherId;
     const { salary } = req.body;
     if (!id || isNaN(Number(id))) {
       shorRes(res, 400, "fadlan si sax ah ugali id-ga macalinka ");
@@ -121,8 +121,7 @@ export const updateTeacher = async (req: AuthRequest, res: Response) => {
 
 export const deleteTeacher = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
-    const { salary } = req.body;
+    const id = req.params.id ?? req.body.id ?? req.body.teacherId;
     if (!id || isNaN(Number(id))) {
       shorRes(res, 400, "fadlan si sax ah ugali id-ga macalinka ");
       return;
@@ -159,26 +158,21 @@ export const deleteTeacher = async (req: AuthRequest, res: Response) => {
     }
 
     await prisma.$transaction(async (tx) => {
-      (await tx.classSchedule.deleteMany({
-        where: {
-          id: Number(id),
-        },
-      }),
-        await tx.halaqa.deleteMany({
-          where: { id: Number(id) },
-        }),
-        await tx.teacherAttendance.deleteMany({
-          where: { id: Number(id) },
-        }),
-        await tx.teacherSalary.deleteMany({
-          where: { id: Number(id) },
-        }),
-        await tx.teacher.delete({
-          where: { id: Number(id) },
-        }),
-        await tx.user.delete({
-          where: { id: Number(id) },
-        }));
+      await tx.classSchedule.deleteMany({
+        where: { teacherId: teacher.id },
+      });
+      await tx.teacherAttendance.deleteMany({
+        where: { teacherId: teacher.id },
+      });
+      await tx.teacherSalary.deleteMany({
+        where: { teacherId: teacher.id },
+      });
+      await tx.teacher.delete({
+        where: { id: teacher.id },
+      });
+      await tx.user.delete({
+        where: { id: teacher.userId },
+      });
     });
 
     shorRes(res, 200, "macalinka si guul leh ayaa loo tirtiray");
@@ -195,11 +189,14 @@ export const getAllTeachers = async (req: AuthRequest, res: Response) => {
     const where: any = {};
 
     if (search) {
-      OR: [
-        { fullName: { contains: search as string, mode: "insensitive" } },
-        { email: { contains: search as string, mode: "insensitive" } },
-        { phone: { contains: search as string } },
-      ];
+      where.user = {
+        ...where.user,
+        OR: [
+          { fullName: { contains: search as string, mode: "insensitive" } },
+          { email: { contains: search as string, mode: "insensitive" } },
+          { phone: { contains: search as string } },
+        ],
+      };
     }
 
     if (isActive !== undefined) {

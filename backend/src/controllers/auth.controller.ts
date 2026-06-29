@@ -341,62 +341,50 @@ export const updateUserByAdmin = async (req: Request, res: Response) => {
 
 export const updateUserByself = async (req: AuthRequest, res: Response) => {
   try {
-    const data = req.body as IUpdateUserBySelf;
-    if (data.id === null) {
-      shorRes(res, 400, "Please enter your id");
+    const userId = req.userId;
+    const { fullName, phone } = req.body as {
+      fullName?: string;
+      phone?: string;
+    };
+
+    if (!userId) {
+      shorRes(res, 401, "user ID is not provided");
       return;
     }
 
-    if (
-      data.OldPassword === "" ||
-      data.confirm === "" ||
-      data.email === "" ||
-      data.fullName === "" ||
-      data.newPassword === "" ||
-      data.phone === "" ||
-      data.role === ""
-    ) {
-      shorRes(res, 400, "please fill all the inputs");
+    if (!fullName && !phone) {
+      shorRes(res, 400, "please provide fullName or phone to update");
       return;
     }
 
     const user = await prisma.user.findFirst({
-      where: {
-        id: data.id,
-      },
+      where: { id: userId },
     });
+
     if (!user) {
-      shorRes(res, 400, "user is not exist");
+      shorRes(res, 404, "user is not exist");
       return;
     }
 
-    const isMatch = await argon2.verify(user.password, data.OldPassword);
-    if (!isMatch) {
-      shorRes(res, 400, "your old password is not correct");
-      return;
+    if (phone && phone !== user.phone) {
+      const existingPhone = await prisma.user.findFirst({
+        where: { phone },
+      });
+      if (existingPhone) {
+        shorRes(res, 400, "phone already in use");
+        return;
+      }
     }
-
-    if (data.newPassword !== data.confirm) {
-      shorRes(res, 400, "the password must mutch a cofirm password");
-      return;
-    }
-
-    const isHash = await argon2.hash(data.newPassword);
 
     const updated = await prisma.user.update({
-      where: {
-        id: data.id,
-      },
+      where: { id: userId },
       data: {
-        fullName: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        role: data.role as Role,
-        password: isHash,
+        ...(fullName && { fullName }),
+        ...(phone && { phone }),
       },
     });
 
-    shorRes(res, 200, "Successfully updated");
+    shorRes(res, 200, "Successfully updated", updated);
   } catch (error) {
     cathError(error, res);
   }
@@ -404,11 +392,18 @@ export const updateUserByself = async (req: AuthRequest, res: Response) => {
 
 export const updateSome = async (req: AuthRequest, res: Response) => {
   try {
-    const data = req.body as IUpdateUserBySelf;
+    const userId = req.userId;
+    const oldPassword =
+      req.body.oldPassword ?? req.body.OldPassword ?? req.body.oldpassword;
+    const { newPassword, confirm } = req.body;
+
+    if (!userId) {
+      shorRes(res, 401, "user ID is not provided");
+      return;
+    }
+
     const user = await prisma.user.findFirst({
-      where: {
-        id: data.id,
-      },
+      where: { id: userId },
     });
 
     if (!user) {
@@ -417,32 +412,30 @@ export const updateSome = async (req: AuthRequest, res: Response) => {
       });
       return;
     }
-    if (!data.OldPassword || !data.confirm || !data.newPassword) {
+    if (!oldPassword || !confirm || !newPassword) {
       shorRes(res, 400, "please fill all inputs");
       return;
     }
 
-    const isMatch = await argon2.verify(user.password, data.OldPassword);
+    const isMatch = await argon2.verify(user.password, oldPassword);
     if (!isMatch) {
       shorRes(res, 400, "your old password is not correct");
       return;
     }
 
-    if (data.newPassword !== data.confirm) {
+    if (newPassword !== confirm) {
       shorRes(res, 400, "the password must mutch a cofirm password");
       return;
     }
 
-    const hash = await argon2.hash(data.newPassword);
+    const hash = await argon2.hash(newPassword);
 
     await prisma.user.update({
       where: {
-        id: data.id,
+        id: userId,
       },
       data: {
-        fullName: data.fullName,
         password: hash,
-        role: data.role as Role,
       },
     });
 
@@ -548,16 +541,17 @@ export const deleteUserBySelf = async (req: AuthRequest, res: Response) => {
 
 export const changeRole = async (req: Request, res: Response) => {
   try {
-    const { role, id }: { role: Role; id: number } = req.body;
+    const { role } = req.body as { role: Role; id?: number; userId?: number };
+    const id = req.body.id ?? req.body.userId;
 
-    if (id === null) {
+    if (id == null || isNaN(Number(id))) {
       shorRes(res, 400, "user ID is not provided");
       return;
     }
 
     const user = await prisma.user.findFirst({
       where: {
-        id,
+        id: Number(id),
       },
     });
 
@@ -573,7 +567,7 @@ export const changeRole = async (req: Request, res: Response) => {
 
     await prisma.user.update({
       where: {
-        id,
+        id: Number(id),
       },
       data: {
         role,

@@ -70,7 +70,7 @@ route.patch(
 route.patch(
   "/selfUpdate",
   authenticationMiddleware,
-  authorized([Role.PARENT, Role.STUDENT, Role.TEACHER]),
+  authorized([Role.ADMIN, Role.PARENT, Role.STUDENT, Role.TEACHER]),
   updateUserByself,
 );
 

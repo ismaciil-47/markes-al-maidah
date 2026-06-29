@@ -135,7 +135,7 @@ export const createStudent = async (req: AuthRequest, res: Response) => {
 
 export const updateStudent = async (req: AuthRequest, res: Response) => {
   try {
-    const { studentId } = req.params;
+    const studentId = req.params.id ?? req.params.studentId;
     const { fullName, email, gender, phone, image } =
       req.body as IUpdateStudent;
 
@@ -144,7 +144,7 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    if (!["MALE", "FEMALE"].includes(gender)) {
+    if (gender && !["MALE", "FEMALE"].includes(gender)) {
       shorRes(res, 400, "jinsiyadaadu sax mahan");
       return;
     }

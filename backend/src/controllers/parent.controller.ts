@@ -52,51 +52,47 @@ export const createParent = async (req: AuthRequest, res: Response) => {
   }
 };
 
-export const updateParent = [
-  upload.single("image"),
-  async (req: AuthRequest, res: Response) => {
-    try {
-      const { id } = req.params;
-      const { fullName, phone } = req.body;
-      const image = req.file ? req.file.filename : null;
-      if (!id || isNaN(Number(id))) {
-        shorRes(res, 400, "fadlan id-ga sax");
-        return;
-      }
+export const updateParent = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { fullName, phone } = req.body;
 
-      const parent = await prisma.parent.findUnique({
-        where: {
-          id: Number(id),
-        },
-      });
-
-      if (!parent) {
-        shorRes(res, 404, "waalidkan mid jira maaha");
-        return;
-      }
-
-      const updated = await prisma.user.update({
-        where: {
-          id: parent.userId,
-        },
-        data: {
-          fullName,
-          phone,
-          ...(image && { image }),
-        },
-      });
-
-      shorRes(
-        res,
-        200,
-        "waalidka magaciisa si guul leh ayaa loo badalay",
-        updated,
-      );
-    } catch (error) {
-      cathError(error, res);
+    if (!id || isNaN(Number(id))) {
+      shorRes(res, 400, "fadlan id-ga sax");
+      return;
     }
-  },
-];
+
+    const parent = await prisma.parent.findUnique({
+      where: {
+        id: Number(id),
+      },
+    });
+
+    if (!parent) {
+      shorRes(res, 404, "waalidkan mid jira maaha");
+      return;
+    }
+
+    const updated = await prisma.user.update({
+      where: {
+        id: parent.userId,
+      },
+      data: {
+        ...(fullName && { fullName }),
+        ...(phone && { phone }),
+      },
+    });
+
+    shorRes(
+      res,
+      200,
+      "waalidka magaciisa si guul leh ayaa loo badalay",
+      updated,
+    );
+  } catch (error) {
+    cathError(error, res);
+  }
+};
 
 export const deleteParent = async (req: AuthRequest, res: Response) => {
   try {

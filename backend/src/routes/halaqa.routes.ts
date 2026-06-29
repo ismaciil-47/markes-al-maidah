@@ -16,7 +16,6 @@ import {
   updateHalaqa,
   removeHalaqaLeader,
 } from "../controllers/haqala.controller.js";
-import { removeLeaderHalaqa } from "../controllers/student.controller.js";
 import { Role } from "../generated/prisma/index.js";
 const route = Router();
 
@@ -61,7 +60,7 @@ route.delete(
   "/deleteLeader/:id",
   authenticationMiddleware,
   authorized([Role.ADMIN, Role.TEACHER]),
-  removeLeaderHalaqa,
+  removeHalaqaLeader,
 );
 
 route.get(
