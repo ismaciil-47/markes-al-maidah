@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast, ToastContainer } from "../components/Toast";
+import StatCard from "../components/StatCard";
 import Modal from "../components/Modal";
 import {
   markAttendanceStudent,
@@ -144,17 +145,8 @@ const SURAHS = [
 ];
 const JUZ = Array.from({ length: 30 }, (_, i) => `Juz ${i + 1}`);
 
-const Stat = ({ label, value, color = "var(--gold)" }) => (
-  <div className="stat-card">
-    <div className="stat-value" style={{ color, fontSize: "2rem" }}>
-      {value}
-    </div>
-    <div className="stat-label">{label}</div>
-    <div
-      className="separator"
-      style={{ background: `linear-gradient(90deg,${color},transparent)` }}
-    />
-  </div>
+const Stat = ({ label, value, index = 0 }) => (
+  <StatCard label={label} value={value} index={index} />
 );
 
 export default function TeacherPortal() {
@@ -539,7 +531,7 @@ export default function TeacherPortal() {
                 <Stat
                   label="Total Students"
                   value={stats.studentCount || 0}
-                  color="#a78bfa"
+                  color="#0E3661"
                 />
                 <Stat
                   label="Pending Subcis"
@@ -558,7 +550,7 @@ export default function TeacherPortal() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         padding: "0.65rem 0",
-                        borderBottom: "1px solid rgba(200,169,110,0.08)",
+                        borderBottom: "1px solid rgba(14,54,97,0.08)",
                         cursor: "pointer",
                       }}
                       onClick={() => loadClassDetail(c)}
@@ -568,7 +560,7 @@ export default function TeacherPortal() {
                           style={{
                             fontWeight: 500,
                             color: "var(--gold)",
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.88rem",
                           }}
                         >
@@ -605,7 +597,7 @@ export default function TeacherPortal() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         padding: "0.65rem 0",
-                        borderBottom: "1px solid rgba(200,169,110,0.08)",
+                        borderBottom: "1px solid rgba(14,54,97,0.08)",
                       }}
                     >
                       <div>
@@ -657,7 +649,7 @@ export default function TeacherPortal() {
                   >
                     <div
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "1rem",
                         color: "var(--gold)",
                         marginBottom: "0.5rem",
@@ -745,7 +737,7 @@ export default function TeacherPortal() {
                 </button>
                 <h2
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     color: "var(--gold)",
                     fontSize: "1.1rem",
                   }}
@@ -787,7 +779,7 @@ export default function TeacherPortal() {
                   value={classAttendance.length}
                   color="var(--teal)"
                 />
-                <Stat label="Exams" value={classExams.length} color="#a78bfa" />
+                <Stat label="Exams" value={classExams.length} color="#0E3661" />
                 <Stat
                   label="Result Entries"
                   value={classResults.reduce(
@@ -993,7 +985,7 @@ export default function TeacherPortal() {
                           <td
                             style={{
                               color: "var(--teal)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontWeight: 500,
                             }}
                           >
@@ -1178,7 +1170,7 @@ export default function TeacherPortal() {
                           <td
                             style={{
                               color: "var(--teal)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.8rem",
                             }}
                           >
@@ -1187,7 +1179,7 @@ export default function TeacherPortal() {
                           <td
                             style={{
                               color: "var(--text-muted)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.8rem",
                             }}
                           >
@@ -1268,7 +1260,7 @@ export default function TeacherPortal() {
                               </td>
                               <td
                                 style={{
-                                  fontFamily: "'Cinzel',serif",
+                                  fontFamily: "'Poppins',sans-serif",
                                   fontSize: "0.82rem",
                                   color: "var(--text-secondary)",
                                 }}
@@ -1280,7 +1272,7 @@ export default function TeacherPortal() {
                               </td>
                               <td
                                 style={{
-                                  fontFamily: "'Cinzel',serif",
+                                  fontFamily: "'Poppins',sans-serif",
                                   color: "var(--text-primary)",
                                 }}
                               >
@@ -1288,7 +1280,7 @@ export default function TeacherPortal() {
                               </td>
                               <td
                                 style={{
-                                  fontFamily: "'Cinzel',serif",
+                                  fontFamily: "'Poppins',sans-serif",
                                   color: "var(--teal)",
                                 }}
                               >
@@ -1298,7 +1290,7 @@ export default function TeacherPortal() {
                                 style={{
                                   color:
                                     rem > 0 ? "var(--crimson)" : "var(--teal)",
-                                  fontFamily: "'Cinzel',serif",
+                                  fontFamily: "'Poppins',sans-serif",
                                 }}
                               >
                                 ${rem.toLocaleString()}
@@ -1674,7 +1666,7 @@ export default function TeacherPortal() {
                       style={{
                         maxHeight: "180px",
                         overflowY: "auto",
-                        border: "1px solid rgba(200,169,110,0.15)",
+                        border: "1px solid rgba(14,54,97,0.15)",
                         borderRadius: "4px",
                         padding: "0.5rem",
                         display: "flex",

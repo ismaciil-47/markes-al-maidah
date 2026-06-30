@@ -10,7 +10,9 @@ import {
   register,
 } from "../api";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const emptyForm = {
   fullName: "",
@@ -31,6 +33,7 @@ export default function Teachers() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
   const navigate = useNavigate();
 
   const load = async () => {
@@ -113,12 +116,11 @@ export default function Teachers() {
 
   // deleteTeacher body: { id } — NO :id URL param
   const handleDelete = async (t) => {
-    if (
-      !confirm(
-        `Delete teacher ${t.user?.fullName}? This will remove all their data.`,
-      )
-    )
-      return;
+    const ok = await confirm(
+      `Delete teacher ${t.user?.fullName}? This will remove all their data.`,
+      { title: "Delete Teacher", confirmLabel: "Delete", variant: "danger" },
+    );
+    if (!ok) return;
     try {
       await deleteTeacher({ id: t.id });
       addToast("Teacher deleted");
@@ -176,29 +178,12 @@ export default function Teachers() {
 
       <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
         {[
-          { label: "Total", value: teachers.length, color: "var(--gold)" },
-          {
-            label: "Active",
-            value: teachers.filter((t) => t.user?.isActive !== false).length,
-            color: "var(--teal)",
-          },
-          {
-            label: "Inactive",
-            value: teachers.filter((t) => t.user?.isActive === false).length,
-            color: "var(--crimson)",
-          },
-          {
-            label: "Monthly Payroll",
-            value: `$${totalPayroll.toLocaleString()}`,
-            color: "var(--gold-light)",
-          },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="stat-card">
-            <div className="stat-value" style={{ color, fontSize: "1.5rem" }}>
-              {value}
-            </div>
-            <div className="stat-label">{label}</div>
-          </div>
+          { label: "Total", value: teachers.length },
+          { label: "Active", value: teachers.filter((t) => t.user?.isActive !== false).length },
+          { label: "Inactive", value: teachers.filter((t) => t.user?.isActive === false).length },
+          { label: "Monthly Payroll", value: `$${totalPayroll.toLocaleString()}` },
+        ].map(({ label, value }, i) => (
+          <StatCard key={label} label={label} value={value} index={i} />
         ))}
       </div>
 
@@ -320,7 +305,7 @@ export default function Teachers() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontWeight: 600,
                       }}
                     >
@@ -403,7 +388,7 @@ export default function Teachers() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
               padding: "0.75rem 1rem",
@@ -520,7 +505,7 @@ export default function Teachers() {
             </span>
             <span
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 color: "var(--gold)",
                 fontWeight: 700,
               }}

@@ -48,7 +48,7 @@ export default function Login() {
             width: s,
             height: s,
             borderRadius: "50%",
-            border: `1px solid rgba(200,169,110,${s === 200 ? 0.12 : s === 400 ? 0.08 : 0.05})`,
+            border: `1px solid rgba(14,54,97,${s === 200 ? 0.2 : s === 400 ? 0.12 : 0.08})`,
             pointerEvents: "none",
           }}
         />
@@ -84,29 +84,39 @@ export default function Login() {
           />
           <div
             style={{
-              fontFamily: "'Cinzel',serif",
-              fontSize: "1.5rem",
-              fontWeight: 700,
-              letterSpacing: "0.25em",
-              color: "var(--text-primary)",
-              textTransform: "uppercase",
+              fontFamily: "var(--font-sans)",
+              fontSize: "2rem",
+              fontWeight: 800,
+              letterSpacing: "-0.02em",
+              color: "var(--color-deep)",
             }}
           >
             MARKIZ
           </div>
           <div
             style={{
-              fontFamily: "'Crimson Pro',serif",
-              color: "var(--text-secondary)",
-              fontSize: "0.9rem",
-              marginTop: "0.25rem",
+              fontFamily: "var(--font-sans)",
+              fontSize: "1.25rem",
+              fontWeight: 600,
+              color: "var(--color-anchor)",
+              marginTop: "0.35rem",
             }}
           >
-            Islamic School Management System
+            Islamic School Management
+          </div>
+          <div
+            style={{
+              fontFamily: "var(--font-sans)",
+              color: "var(--text-secondary)",
+              fontSize: "1.0625rem",
+              marginTop: "0.35rem",
+            }}
+          >
+            Sign in to your account
           </div>
         </div>
 
-        <div className="card" style={{ padding: "2rem" }}>
+        <div className="card" style={{ padding: "2.25rem" }}>
           <div className="card-header">Sign In to Continue</div>
 
           {error && (
@@ -173,7 +183,7 @@ export default function Login() {
                 color: "var(--gold-dim)",
                 fontSize: "0.85rem",
                 textDecoration: "none",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 letterSpacing: "0.05em",
                 transition: "color 0.2s",
               }}
@@ -190,7 +200,7 @@ export default function Login() {
             textAlign: "center",
             marginTop: "1.5rem",
             color: "var(--text-muted)",
-            fontFamily: "'Crimson Pro',serif",
+            fontFamily: "'Poppins',sans-serif",
             fontSize: "0.82rem",
           }}
         >

@@ -213,7 +213,7 @@ export default function Notifications() {
                   <div
                     style={{
                       color: "var(--text-muted)",
-                      fontFamily: "'Cinzel',serif",
+                      fontFamily: "'Poppins',sans-serif",
                       fontSize: "0.68rem",
                       letterSpacing: "0.08em",
                     }}

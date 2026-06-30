@@ -12,6 +12,7 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 export default function Attendance() {
   const [tab, setTab] = useState("student");
@@ -36,6 +37,7 @@ export default function Attendance() {
   });
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   useEffect(() => {
     // 1. Soo aqri fasallada guud
@@ -68,7 +70,19 @@ export default function Attendance() {
     setLoading(true);
     try {
       const res = await getClassStudentsAttendance(classId);
-      setAttendance(parseList(res));
+      const students = parseList(res);
+      const records = students.flatMap((student) => {
+        const entries = student.attendance || [];
+        if (entries.length === 0) return [];
+        return entries.map((att) => ({
+          id: att.id,
+          status: att.status,
+          date: att.date,
+          studentId: student.id,
+          student,
+        }));
+      });
+      setAttendance(records);
     } catch (e) {
       addToast(e.message, "error");
     }
@@ -114,7 +128,12 @@ export default function Attendance() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this attendance record?")) return;
+    const ok = await confirm("Delete this attendance record?", {
+      title: "Delete Record",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteAttendance(id);
       addToast("Record deleted");

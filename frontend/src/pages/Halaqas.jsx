@@ -13,6 +13,7 @@ import {
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 export default function Halaqas() {
   const [halaqas, setHalaqas] = useState([]);
@@ -35,6 +36,7 @@ export default function Halaqas() {
 
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -80,7 +82,12 @@ export default function Halaqas() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this halaqa?")) return;
+    const ok = await confirm("Delete this halaqa?", {
+      title: "Delete Halaqa",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       await deleteHalaqa(id);

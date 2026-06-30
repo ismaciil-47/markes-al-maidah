@@ -15,6 +15,7 @@ import {
   markAttendanceTeacher,
 } from "../api";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { parseList } from "../api/helpers";
 import { useToast, ToastContainer } from "../components/Toast";
 
@@ -162,33 +163,33 @@ export default function TeacherDetail() {
       .write(`<!DOCTYPE html><html><head><title>Teacher Profile — ${u.fullName}</title>
     <style>
       *{box-sizing:border-box;margin:0;padding:0}
-      body{font-family:'Georgia',serif;font-size:13px;color:#1a1a1a;background:white;padding:30px}
-      .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid #2dd4c4;margin-bottom:24px}
-      .school{font-size:20px;font-weight:700;color:#1a7a72;letter-spacing:0.15em}
-      .teacher-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:#f0fdfb;border:1px solid #a7f3d0;border-radius:6px}
-      .av{width:56px;height:56px;border-radius:50%;background:#d1fae5;border:2px solid #2dd4c4;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#1a7a72;flex-shrink:0}
+      body{font-family:'Poppins',sans-serif;font-size:13px;color:#1a1a1a;background:white;padding:30px}
+      .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid #141B2D;margin-bottom:24px}
+      .school{font-size:20px;font-weight:700;color:#0E3661;letter-spacing:0.15em}
+      .teacher-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:#F2F2F2;border:1px solid #fecaca;border-radius:6px}
+      .av{width:56px;height:56px;border-radius:50%;background:#fee2e2;border:2px solid #141B2D;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#0E3661;flex-shrink:0}
       .name{font-size:18px;font-weight:700}
       .badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600}
       .badge-success{background:#dcfce7;color:#166534}
       .badge-danger{background:#fee2e2;color:#991b1b}
       .badge-warning{background:#fef9c3;color:#854d0e}
-      .badge-neutral{background:#f1f5f9;color:#475569}
+      .badge-neutral{background:#F2F2F2;color:#475569}
       .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
       .stat{border:1px solid #e2e8f0;border-radius:4px;padding:10px;text-align:center}
-      .sv{font-size:20px;font-weight:700;color:#1a7a72}
+      .sv{font-size:20px;font-weight:700;color:#0E3661}
       .sl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
       .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
       .info-box{border:1px solid #e2e8f0;border-radius:4px;padding:12px}
-      .info-box h3{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#1a7a72;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
-      .row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid #f0fdfb}
+      .info-box h3{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#0E3661;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+      .row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid #F2F2F2}
       .lbl{color:#888} .val{font-weight:500}
-      .sec{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#1a7a72;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+      .sec{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#0E3661;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
       table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12px}
-      th{background:#f0fdfb;color:#1a7a72;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:7px 8px;border-bottom:2px solid #2dd4c4;text-align:left}
+      th{background:#F2F2F2;color:#0E3661;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:7px 8px;border-bottom:2px solid #141B2D;text-align:left}
       td{padding:6px 8px;border-bottom:1px solid #e2e8f0}
-      tr:nth-child(even){background:#f8fffe}
+      tr:nth-child(even){background:#F2F2F2}
       .pbar{height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px}
-      .pfill{height:100%;background:#2dd4c4;border-radius:3px}
+      .pfill{height:100%;background:#141B2D;border-radius:3px}
       .footer{margin-top:30px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:10px;color:#aaa}
       @media print{button{display:none!important}}
     </style></head><body>
@@ -357,7 +358,7 @@ export default function TeacherDetail() {
               style={{
                 fontSize: "0.8rem",
                 color: "var(--text-muted)",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
               }}
             >
               Teacher #{teacher.id}
@@ -435,7 +436,7 @@ export default function TeacherDetail() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               fontSize: "1.8rem",
               color: "var(--teal)",
               flexShrink: 0,
@@ -455,7 +456,7 @@ export default function TeacherDetail() {
             >
               <span
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "1.1rem",
                   color: "var(--text-primary)",
                 }}
@@ -469,10 +470,10 @@ export default function TeacherDetail() {
               </span>
               <span
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "0.78rem",
                   color: "var(--gold)",
-                  background: "rgba(200,169,110,0.1)",
+                  background: "rgba(14,54,97,0.1)",
                   padding: "0.2rem 0.6rem",
                   borderRadius: "2px",
                   border: "1px solid var(--gold-dim)",
@@ -496,7 +497,7 @@ export default function TeacherDetail() {
             {[
               { l: "Classes", v: tClasses.length, col: "var(--gold)" },
               { l: "Halaqas", v: tHalaqas.length, col: "var(--teal)" },
-              { l: "Students", v: students.length, col: "#a78bfa" },
+              { l: "Students", v: students.length, col: "#0E3661" },
               { l: "Attendance", v: `${attRate}%`, col: attColor },
             ].map(({ l, v, col }) => (
               <div
@@ -512,7 +513,7 @@ export default function TeacherDetail() {
               >
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.3rem",
                     fontWeight: 700,
                     color: col,
@@ -522,7 +523,7 @@ export default function TeacherDetail() {
                 </div>
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "0.62rem",
                     color: "var(--text-muted)",
                     letterSpacing: "0.1em",
@@ -550,7 +551,7 @@ export default function TeacherDetail() {
           >
             <span
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.72rem",
                 color: "var(--text-muted)",
                 letterSpacing: "0.12em",
@@ -561,7 +562,7 @@ export default function TeacherDetail() {
             </span>
             <span
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.82rem",
                 color: "var(--gold)",
               }}
@@ -642,14 +643,14 @@ export default function TeacherDetail() {
                   display: "flex",
                   justifyContent: "space-between",
                   padding: "0.5rem 0",
-                  borderBottom: "1px solid rgba(200,169,110,0.08)",
+                  borderBottom: "1px solid rgba(14,54,97,0.08)",
                 }}
               >
                 <span
                   style={{
                     fontSize: "0.82rem",
                     color: "var(--text-muted)",
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                   }}
@@ -669,7 +670,7 @@ export default function TeacherDetail() {
             <div style={{ textAlign: "center", marginBottom: "1rem" }}>
               <div
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "2.5rem",
                   fontWeight: 700,
                   color: attColor,
@@ -679,7 +680,7 @@ export default function TeacherDetail() {
               </div>
               <div
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "0.65rem",
                   color: "var(--text-muted)",
                   letterSpacing: "0.12em",
@@ -742,7 +743,7 @@ export default function TeacherDetail() {
               <div key={c.id} className="card">
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1rem",
                     color: "var(--gold)",
                     marginBottom: "0.5rem",
@@ -954,7 +955,7 @@ export default function TeacherDetail() {
                       <td
                         style={{
                           color: "var(--teal)",
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.82rem",
                         }}
                       >
@@ -965,7 +966,7 @@ export default function TeacherDetail() {
                       <td
                         style={{
                           color: "var(--text-muted)",
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.82rem",
                         }}
                       >
@@ -984,24 +985,13 @@ export default function TeacherDetail() {
       {activeTab === "salary" && (
         <div>
           <div className="grid-3" style={{ marginBottom: "1.25rem" }}>
-            <div className="stat-card">
-              <div className="stat-value" style={{ color: "var(--gold)" }}>
-                ${totalBilled.toLocaleString()}
-              </div>
-              <div className="stat-label">Total Billed</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value" style={{ color: "var(--teal)" }}>
-                ${totalPaid.toLocaleString()}
-              </div>
-              <div className="stat-label">Total Paid</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value" style={{ color: "var(--crimson)" }}>
-                ${(totalBilled - totalPaid).toLocaleString()}
-              </div>
-              <div className="stat-label">Outstanding</div>
-            </div>
+            <StatCard label="Total Billed" value={`$${totalBilled.toLocaleString()}`} index={0} />
+            <StatCard label="Total Paid" value={`$${totalPaid.toLocaleString()}`} index={1} />
+            <StatCard
+              label="Outstanding"
+              value={`$${(totalBilled - totalPaid).toLocaleString()}`}
+              index={2}
+            />
           </div>
           <div className="card" style={{ padding: 0 }}>
             <div className="table-wrapper">
@@ -1045,7 +1035,7 @@ export default function TeacherDetail() {
                           </td>
                           <td
                             style={{
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.82rem",
                               color: "var(--text-secondary)",
                             }}
@@ -1057,7 +1047,7 @@ export default function TeacherDetail() {
                           </td>
                           <td
                             style={{
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               color: "var(--text-primary)",
                             }}
                           >
@@ -1065,7 +1055,7 @@ export default function TeacherDetail() {
                           </td>
                           <td
                             style={{
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               color: "var(--teal)",
                             }}
                           >
@@ -1074,7 +1064,7 @@ export default function TeacherDetail() {
                           <td
                             style={{
                               color: rem > 0 ? "var(--crimson)" : "var(--teal)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                             }}
                           >
                             ${rem.toLocaleString()}
@@ -1129,7 +1119,7 @@ export default function TeacherDetail() {
               >
                 <span
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "0.7rem",
                     color: "var(--text-muted)",
                     letterSpacing: "0.12em",
@@ -1140,7 +1130,7 @@ export default function TeacherDetail() {
                 </span>
                 <span
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     color: attColor,
                     fontWeight: 700,
                   }}
@@ -1180,7 +1170,7 @@ export default function TeacherDetail() {
                       height: 32,
                       borderRadius: "var(--radius)",
                       fontSize: "0.68rem",
-                      fontFamily: "'Cinzel',serif",
+                      fontFamily: "'Poppins',sans-serif",
                       background:
                         a.status === "PRESENT"
                           ? "rgba(45,212,196,0.15)"
@@ -1301,7 +1291,7 @@ export default function TeacherDetail() {
             <span
               style={{
                 color: "var(--gold)",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontWeight: 700,
               }}
             >

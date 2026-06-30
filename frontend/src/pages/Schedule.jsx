@@ -9,6 +9,7 @@ import {
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 export default function Schedule() {
   const [schedules, setSchedules] = useState([]);
@@ -25,6 +26,7 @@ export default function Schedule() {
   });
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -76,7 +78,12 @@ export default function Schedule() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this schedule?")) return;
+    const ok = await confirm("Delete this schedule?", {
+      title: "Delete Schedule",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteSchedule(id);
       addToast("Deleted");
@@ -159,7 +166,7 @@ export default function Schedule() {
                     <td
                       style={{
                         color: "var(--teal)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.78rem",
                       }}
                     >
@@ -170,7 +177,7 @@ export default function Schedule() {
                     <td
                       style={{
                         color: "var(--text-muted)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.78rem",
                       }}
                     >

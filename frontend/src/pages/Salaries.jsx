@@ -7,6 +7,7 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
 
 const S_COL = {
@@ -161,27 +162,17 @@ export default function Salaries() {
 
       {/* Summary */}
       <div className="grid-3" style={{ marginBottom: "1.5rem" }}>
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "var(--gold)" }}>
-            ${totalPayroll.toLocaleString()}
-          </div>
-          <div className="stat-label">Monthly Payroll</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "var(--teal)" }}>
-            {teachers.filter((t) => t.user?.isActive !== false).length}
-          </div>
-          <div className="stat-label">Active Teachers</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "var(--gold-light)" }}>
-            $
-            {teachers.length
-              ? Math.round(totalPayroll / teachers.length).toLocaleString()
-              : 0}
-          </div>
-          <div className="stat-label">Avg Salary</div>
-        </div>
+        <StatCard label="Monthly Payroll" value={`$${totalPayroll.toLocaleString()}`} index={0} />
+        <StatCard
+          label="Active Teachers"
+          value={teachers.filter((t) => t.user?.isActive !== false).length}
+          index={1}
+        />
+        <StatCard
+          label="Avg Salary"
+          value={`$${teachers.length ? Math.round(totalPayroll / teachers.length).toLocaleString() : 0}`}
+          index={2}
+        />
       </div>
 
       <div className="card" style={{ padding: 0 }}>
@@ -272,7 +263,7 @@ export default function Salaries() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontWeight: 700,
                       }}
                     >
@@ -342,7 +333,7 @@ export default function Salaries() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.06)",
+              background: "rgba(14,54,97,0.06)",
               border: "1px solid var(--gold-dim)",
               borderRadius: "var(--radius)",
               padding: "0.85rem 1rem",
@@ -358,7 +349,7 @@ export default function Salaries() {
             </span>
             <span
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 color: "var(--gold)",
                 fontWeight: 700,
               }}
@@ -453,7 +444,7 @@ export default function Salaries() {
               >
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.1rem",
                     color: "var(--gold)",
                     fontWeight: 700,
@@ -465,7 +456,7 @@ export default function Salaries() {
                   style={{
                     fontSize: "0.68rem",
                     color: "var(--text-muted)",
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",
                     marginTop: "0.2rem",
@@ -485,7 +476,7 @@ export default function Salaries() {
               >
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.1rem",
                     color: "var(--teal)",
                     fontWeight: 700,
@@ -497,7 +488,7 @@ export default function Salaries() {
                   style={{
                     fontSize: "0.68rem",
                     color: "var(--text-muted)",
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",
                     marginTop: "0.2rem",
@@ -517,7 +508,7 @@ export default function Salaries() {
               >
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.1rem",
                     color:
                       historySummary.total > 0
@@ -532,7 +523,7 @@ export default function Salaries() {
                   style={{
                     fontSize: "0.68rem",
                     color: "var(--text-muted)",
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",
                     marginTop: "0.2rem",
@@ -584,7 +575,7 @@ export default function Salaries() {
                     >
                       <span
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.85rem",
                           color: "var(--text-primary)",
                         }}
@@ -706,7 +697,7 @@ export default function Salaries() {
             <span
               style={{
                 color: "var(--crimson)",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontWeight: 700,
               }}
             >

@@ -9,6 +9,7 @@ import {
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const empty = { fullName: "", email: "", phone: "", password: "", confirm: "" };
 
@@ -22,6 +23,7 @@ export default function Parents() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -97,7 +99,12 @@ export default function Parents() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this parent?")) return;
+    const ok = await confirm("Delete this parent?", {
+      title: "Delete Parent",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteParent(id);
       addToast("Parent deleted");
@@ -185,7 +192,7 @@ export default function Parents() {
                           className="avatar"
                           style={{
                             background: "rgba(249,115,22,0.12)",
-                            color: "#f97316",
+                            color: "#5a6b7d",
                           }}
                         >
                           {(p.user?.fullName || "?")[0]}
@@ -274,7 +281,7 @@ export default function Parents() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
               padding: "0.75rem 1rem",

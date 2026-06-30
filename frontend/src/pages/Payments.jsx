@@ -8,7 +8,9 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const STATUS_COLORS = {
   PAID: "badge-success",
@@ -33,6 +35,7 @@ export default function Payments() {
   const [saving, setSaving] = useState(false);
 
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -122,7 +125,12 @@ export default function Payments() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this payment?")) return;
+    const ok = await confirm("Delete this payment?", {
+      title: "Delete Payment",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       await deletePayment(id);
@@ -160,29 +168,9 @@ export default function Payments() {
       </div>
 
       <div className="grid-3" style={{ marginBottom: "1.5rem" }}>
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "var(--teal)" }}>
-            ${totalRevenue.toLocaleString()}
-          </div>
-
-          <div className="stat-label">Collected</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "#f59e0b" }}>
-            ${totalPartial.toLocaleString()}
-          </div>
-
-          <div className="stat-label">Partial</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-value" style={{ color: "var(--crimson)" }}>
-            ${totalPending.toLocaleString()}
-          </div>
-
-          <div className="stat-label">Pending</div>
-        </div>
+        <StatCard label="Collected" value={`$${totalRevenue.toLocaleString()}`} index={0} />
+        <StatCard label="Partial" value={`$${totalPartial.toLocaleString()}`} index={1} />
+        <StatCard label="Pending" value={`$${totalPending.toLocaleString()}`} index={2} />
       </div>
 
       <div className="card" style={{ padding: 0 }}>
@@ -242,7 +230,7 @@ export default function Payments() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontWeight: 600,
                       }}
                     >

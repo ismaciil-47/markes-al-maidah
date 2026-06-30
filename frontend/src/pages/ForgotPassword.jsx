@@ -19,11 +19,11 @@ const Card = ({ children }) => (
       <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
         <div
           style={{
-            fontFamily: "'Cinzel',serif",
+            fontFamily: "'Poppins',sans-serif",
             fontSize: "1.4rem",
-            fontWeight: 700,
-            letterSpacing: "0.2em",
-            color: "var(--gold)",
+            fontWeight: 800,
+            letterSpacing: "-0.02em",
+            color: "var(--navy)",
           }}
         >
           MARKIZ
@@ -46,7 +46,7 @@ const Card = ({ children }) => (
             color: "var(--gold-dim)",
             fontSize: "0.82rem",
             textDecoration: "none",
-            fontFamily: "'Cinzel',serif",
+            fontFamily: "'Poppins',sans-serif",
           }}
         >
           ← Back to Login
@@ -142,7 +142,7 @@ export default function ForgotPassword() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               fontSize: "0.75rem",
               fontWeight: 700,
               background: step >= s ? "var(--gold)" : "var(--bg-surface)",
@@ -282,7 +282,7 @@ export default function ForgotPassword() {
                   fontSize: "1.4rem",
                   letterSpacing: "0.3em",
                   textAlign: "center",
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                 }}
                 required
               />

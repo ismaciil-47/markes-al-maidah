@@ -19,8 +19,10 @@ import {
   getAllParents,
 } from "../api";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { parseList } from "../api/helpers";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const safe = (r) => parseList(r);
 const safeObj = (r) => {
@@ -35,14 +37,14 @@ const InfoRow = ({ label, value, accent = false }) => (
       justifyContent: "space-between",
       alignItems: "center",
       padding: "0.55rem 0",
-      borderBottom: "1px solid rgba(200,169,110,0.08)",
+      borderBottom: "1px solid rgba(14,54,97,0.08)",
     }}
   >
     <span
       style={{
         fontSize: "0.82rem",
         color: "var(--text-muted)",
-        fontFamily: "'Cinzel',serif",
+        fontFamily: "'Poppins',sans-serif",
         letterSpacing: "0.08em",
         textTransform: "uppercase",
       }}
@@ -65,6 +67,7 @@ export default function StudentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const [student, setStudent] = useState(null);
   const [parents, setParents] = useState([]);
@@ -183,7 +186,12 @@ export default function StudentDetail() {
   };
 
   const handleUnlinkParent = async (parentId) => {
-    if (!confirm("Remove this parent link?")) return;
+    const ok = await confirm("Remove this parent link?", {
+      title: "Unlink Parent",
+      confirmLabel: "Remove",
+      variant: "warning",
+    });
+    if (!ok) return;
     try {
       await unLinkParent(id, { parentId });
       addToast("Parent removed");
@@ -211,39 +219,39 @@ export default function StudentDetail() {
       .write(`<!DOCTYPE html><html><head><title>Student Profile — ${student.user?.fullName}</title>
     <style>
       *{box-sizing:border-box;margin:0;padding:0}
-      body{font-family:'Georgia',serif;font-size:13px;color:#1a1a1a;background:white;padding:30px}
-      .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid #c8a96e;margin-bottom:24px}
-      .school{font-family:'Arial',sans-serif;font-size:20px;font-weight:700;color:#7a5c20;letter-spacing:0.15em}
+      body{font-family:'Poppins',sans-serif;font-size:13px;color:#1a1a1a;background:white;padding:30px}
+      .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid #0E3661;margin-bottom:24px}
+      .school{font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;color:#141B2D;letter-spacing:0.15em}
       .sub{font-size:11px;color:#888;margin-top:3px}
-      .student-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:#faf8f5;border:1px solid #e8e0d0;border-radius:6px}
-      .avatar-big{width:56px;height:56px;border-radius:50%;background:#f0e8d8;border:2px solid #c8a96e;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#7a5c20;flex-shrink:0}
+      .student-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:#F2F2F2;border:1px solid #e2e8f0;border-radius:6px}
+      .avatar-big{width:56px;height:56px;border-radius:50%;background:#F2F2F2;border:2px solid #0E3661;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#141B2D;flex-shrink:0}
       .student-name{font-size:18px;font-weight:700;color:#1a1a1a}
       .student-meta{font-size:11px;color:#888;margin-top:4px}
       .badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
       .badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:0.05em}
       .badge-success{background:#dcfce7;color:#166534}
       .badge-danger{background:#fee2e2;color:#991b1b}
-      .badge-neutral{background:#f1f5f9;color:#475569}
+      .badge-neutral{background:#F2F2F2;color:#475569}
       .badge-warning{background:#fef9c3;color:#854d0e}
       .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-      .info-box{border:1px solid #e8e0d0;border-radius:4px;padding:12px}
-      .info-box h3{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#7a5c20;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e8e0d0}
-      .info-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid #f0e8d8}
+      .info-box{border:1px solid #e2e8f0;border-radius:4px;padding:12px}
+      .info-box h3{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#141B2D;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+      .info-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid #F2F2F2}
       .info-row:last-child{border-bottom:none}
       .info-label{color:#888}
       .info-value{color:#1a1a1a;font-weight:500}
       .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
-      .stat{border:1px solid #e8e0d0;border-radius:4px;padding:10px;text-align:center}
-      .stat-val{font-size:20px;font-weight:700;color:#7a5c20}
+      .stat{border:1px solid #e2e8f0;border-radius:4px;padding:10px;text-align:center}
+      .stat-val{font-size:20px;font-weight:700;color:#141B2D}
       .stat-lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
       table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12px}
-      th{background:#f5ede0;color:#7a5c20;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:7px 8px;border-bottom:2px solid #c8a96e;text-align:left}
-      td{padding:6px 8px;border-bottom:1px solid #e8e0d0}
-      tr:nth-child(even){background:#faf8f5}
-      .section-title{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7a5c20;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e8e0d0}
-      .progress{height:6px;background:#f0e8d8;border-radius:3px;overflow:hidden;margin-top:4px}
-      .progress-fill{height:100%;background:#c8a96e;border-radius:3px}
-      .footer{margin-top:30px;padding-top:12px;border-top:1px solid #e8e0d0;display:flex;justify-content:space-between;font-size:10px;color:#aaa}
+      th{background:#F2F2F2;color:#141B2D;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:7px 8px;border-bottom:2px solid #0E3661;text-align:left}
+      td{padding:6px 8px;border-bottom:1px solid #e2e8f0}
+      tr:nth-child(even){background:#F2F2F2}
+      .section-title{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#141B2D;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+      .progress{height:6px;background:#F2F2F2;border-radius:3px;overflow:hidden;margin-top:4px}
+      .progress-fill{height:100%;background:#0E3661;border-radius:3px}
+      .footer{margin-top:30px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:10px;color:#aaa}
       @media print{button{display:none!important}}
     </style></head><body>
     <div class="header">
@@ -465,7 +473,7 @@ export default function StudentDetail() {
               style={{
                 fontSize: "0.8rem",
                 color: "var(--text-muted)",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
               }}
             >
               Student #{student.id}
@@ -543,7 +551,7 @@ export default function StudentDetail() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               fontSize: "1.8rem",
               color: student.gender === "FEMALE" ? "#f472b6" : "#60a5fa",
               flexShrink: 0,
@@ -563,7 +571,7 @@ export default function StudentDetail() {
             >
               <span
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "1.1rem",
                   color: "var(--text-primary)",
                 }}
@@ -624,7 +632,7 @@ export default function StudentDetail() {
               >
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.3rem",
                     fontWeight: 700,
                     color: col,
@@ -634,7 +642,7 @@ export default function StudentDetail() {
                 </div>
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "0.62rem",
                     color: "var(--text-muted)",
                     letterSpacing: "0.1em",
@@ -717,7 +725,7 @@ export default function StudentDetail() {
               <div>
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "1.5rem",
                     color: attColor,
                     fontWeight: 700,
@@ -727,7 +735,7 @@ export default function StudentDetail() {
                 </div>
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "0.65rem",
                     color: "var(--text-muted)",
                     letterSpacing: "0.1em",
@@ -824,25 +832,17 @@ export default function StudentDetail() {
                 {
                   l: "Avg Score",
                   v: avgMark,
-                  col: avgMark >= 70 ? "var(--teal)" : "#f59e0b",
                 },
                 {
                   l: "Highest",
                   v: Math.max(...resData.map((r) => r.marks || 0)),
-                  col: "var(--teal)",
                 },
                 {
                   l: "Lowest",
                   v: Math.min(...resData.map((r) => r.marks || 0)),
-                  col: "var(--crimson)",
                 },
-              ].map(({ l, v, col }) => (
-                <div key={l} className="stat-card">
-                  <div className="stat-value" style={{ color: col }}>
-                    {v}
-                  </div>
-                  <div className="stat-label">{l}</div>
-                </div>
+              ].map(({ l, v }, i) => (
+                <StatCard key={l} label={l} value={v} index={i} />
               ))}
             </div>
           )}
@@ -914,7 +914,7 @@ export default function StudentDetail() {
                           </td>
                           <td
                             style={{
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontWeight: 700,
                               color: gc,
                               fontSize: "1rem",
@@ -925,7 +925,7 @@ export default function StudentDetail() {
                           <td>
                             <span
                               style={{
-                                fontFamily: "'Cinzel',serif",
+                                fontFamily: "'Poppins',sans-serif",
                                 fontWeight: 700,
                                 color: gc,
                                 fontSize: "1.1rem",
@@ -985,7 +985,7 @@ export default function StudentDetail() {
                       <td
                         style={{
                           color: "var(--gold)",
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontWeight: 600,
                         }}
                       >
@@ -1117,24 +1117,21 @@ export default function StudentDetail() {
         <div>
           {payments?.summary && (
             <div className="grid-3" style={{ marginBottom: "1.25rem" }}>
-              <div className="stat-card">
-                <div className="stat-value" style={{ color: "var(--gold)" }}>
-                  ${(payments.summary.totalAmount || 0).toLocaleString()}
-                </div>
-                <div className="stat-label">Total Amount</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-value" style={{ color: "var(--teal)" }}>
-                  ${(payments.summary.paidAmount || 0).toLocaleString()}
-                </div>
-                <div className="stat-label">Paid</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-value" style={{ color: "var(--crimson)" }}>
-                  ${(payments.summary.pendingAmount || 0).toLocaleString()}
-                </div>
-                <div className="stat-label">Pending</div>
-              </div>
+              <StatCard
+                label="Total Amount"
+                value={`$${(payments.summary.totalAmount || 0).toLocaleString()}`}
+                index={0}
+              />
+              <StatCard
+                label="Paid"
+                value={`$${(payments.summary.paidAmount || 0).toLocaleString()}`}
+                index={1}
+              />
+              <StatCard
+                label="Pending"
+                value={`$${(payments.summary.pendingAmount || 0).toLocaleString()}`}
+                index={2}
+              />
             </div>
           )}
           <div className="card" style={{ padding: 0 }}>
@@ -1172,7 +1169,7 @@ export default function StudentDetail() {
                         <td
                           style={{
                             color: "var(--gold)",
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontWeight: 600,
                           }}
                         >

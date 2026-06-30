@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useToast, ToastContainer } from "../components/Toast";
+import StatCard from "../components/StatCard";
 
 const BASE = "http://localhost:8081/api";
 const tFetch = async (path) => {
@@ -13,17 +14,8 @@ const tFetch = async (path) => {
   return d;
 };
 
-const Stat = ({ label, value, color = "var(--gold)" }) => (
-  <div className="stat-card">
-    <div className="stat-value" style={{ color, fontSize: "2rem" }}>
-      {value}
-    </div>
-    <div className="stat-label">{label}</div>
-    <div
-      className="separator"
-      style={{ background: `linear-gradient(90deg,${color},transparent)` }}
-    />
-  </div>
+const Stat = ({ label, value, index = 0 }) => (
+  <StatCard label={label} value={value} index={index} />
 );
 
 const InfoRow = ({ label, value, accent }) => (
@@ -33,14 +25,14 @@ const InfoRow = ({ label, value, accent }) => (
       justifyContent: "space-between",
       alignItems: "center",
       padding: "0.55rem 0",
-      borderBottom: "1px solid rgba(200,169,110,0.08)",
+      borderBottom: "1px solid rgba(14,54,97,0.08)",
     }}
   >
     <span
       style={{
         fontSize: "0.78rem",
         color: "var(--text-muted)",
-        fontFamily: "'Cinzel',serif",
+        fontFamily: "'Poppins',sans-serif",
         letterSpacing: "0.08em",
         textTransform: "uppercase",
       }}
@@ -390,7 +382,7 @@ export default function StudentPortal() {
                           className="avatar"
                           style={{
                             background: "rgba(249,115,22,0.12)",
-                            color: "#f97316",
+                            color: "#5a6b7d",
                           }}
                         >
                           {(sp.parent?.user?.fullName || "?")[0]}
@@ -463,7 +455,7 @@ export default function StudentPortal() {
                     >
                       <span
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.72rem",
                           color: "var(--text-muted)",
                           letterSpacing: "0.12em",
@@ -474,7 +466,7 @@ export default function StudentPortal() {
                       </span>
                       <span
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontWeight: 700,
                           color: attColor,
                         }}
@@ -668,7 +660,7 @@ export default function StudentPortal() {
                               </td>
                               <td
                                 style={{
-                                  fontFamily: "'Cinzel',serif",
+                                  fontFamily: "'Poppins',sans-serif",
                                   fontWeight: 700,
                                   color: gc,
                                   fontSize: "1rem",
@@ -679,7 +671,7 @@ export default function StudentPortal() {
                               <td>
                                 <span
                                   style={{
-                                    fontFamily: "'Cinzel',serif",
+                                    fontFamily: "'Poppins',sans-serif",
                                     fontWeight: 700,
                                     color: gc,
                                     fontSize: "1.1rem",
@@ -735,7 +727,7 @@ export default function StudentPortal() {
                       <span
                         key={j}
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.75rem",
                           padding: "0.25rem 0.75rem",
                           background: "rgba(45,212,196,0.12)",
@@ -790,7 +782,7 @@ export default function StudentPortal() {
                             <td
                               style={{
                                 color: "var(--gold)",
-                                fontFamily: "'Cinzel',serif",
+                                fontFamily: "'Poppins',sans-serif",
                                 fontWeight: 600,
                               }}
                             >
@@ -1002,7 +994,7 @@ export default function StudentPortal() {
                           <td
                             style={{
                               color: "var(--teal)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.8rem",
                             }}
                           >
@@ -1011,7 +1003,7 @@ export default function StudentPortal() {
                           <td
                             style={{
                               color: "var(--text-muted)",
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.8rem",
                             }}
                           >

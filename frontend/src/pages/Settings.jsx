@@ -2,24 +2,26 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { updateUserBySelf, changePassword } from "../api";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const THEMES = [
-  { id: "dark-gold", label: "Dark Gold", bg: "#070c18", accent: "#c8a96e" },
-  { id: "dark-teal", label: "Dark Teal", bg: "#050f12", accent: "#2dd4c4" },
-  { id: "deep-navy", label: "Deep Navy", bg: "#060918", accent: "#818cf8" },
-  { id: "dark-rose", label: "Dark Rose", bg: "#0f0809", accent: "#f43f5e" },
+  { id: "snow-anchor", label: "Snow & Anchor", bg: "#ffffff", accent: "#0e3661" },
+  { id: "sail-cloth", label: "Sail Cloth", bg: "#f2f2f2", accent: "#0e3661" },
+  { id: "deep-sea", label: "Deep Sea", bg: "#141b2d", accent: "#ffffff" },
+  { id: "anchor-dark", label: "Anchor Dark", bg: "#0e3661", accent: "#ffffff" },
 ];
 const ROLE_COLORS = {
   ADMIN: "var(--gold)",
-  TEACHER: "var(--teal)",
-  STUDENT: "#a78bfa",
-  PARENT: "#f97316",
+  TEACHER: "var(--color-deep)",
+  STUDENT: "var(--color-anchor)",
+  PARENT: "#5a6b7d",
 };
 
 export default function Settings() {
   const { user, logout } = useAuth();
   const [tab, setTab] = useState("profile");
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
   const [saving, setSaving] = useState(false);
 
   // Profile — uses PATCH /api/users/selfUpdate  body: { fullName, phone }
@@ -41,7 +43,7 @@ export default function Settings() {
   });
 
   // Appearance
-  const [selectedTheme, setSelectedTheme] = useState("dark-gold");
+  const [selectedTheme, setSelectedTheme] = useState("snow-anchor");
   const [fontSize, setFontSize] = useState("medium");
   const [compactMode, setCompactMode] = useState(false);
 
@@ -122,7 +124,7 @@ export default function Settings() {
             color: "var(--text-muted)",
             cursor: "pointer",
             fontSize: "0.78rem",
-            fontFamily: "'Cinzel',serif",
+            fontFamily: "'Poppins',sans-serif",
           }}
         >
           {showPw[showKey] ? "Hide" : "Show"}
@@ -170,7 +172,7 @@ export default function Settings() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "1.6rem",
                 color: ROLE_COLORS[user?.role] || "var(--gold)",
               }}
@@ -188,7 +190,7 @@ export default function Settings() {
             </div>
             <div
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.65rem",
                 letterSpacing: "0.1em",
                 color: ROLE_COLORS[user?.role] || "var(--gold)",
@@ -218,13 +220,13 @@ export default function Settings() {
                 width: "100%",
                 padding: "0.85rem 1.25rem",
                 background:
-                  tab === item.id ? "rgba(200,169,110,0.08)" : "transparent",
+                  tab === item.id ? "rgba(14,54,97,0.08)" : "transparent",
                 border: "none",
                 borderRight: `2px solid ${tab === item.id ? "var(--gold)" : "transparent"}`,
                 color:
                   tab === item.id ? "var(--gold)" : "var(--text-secondary)",
                 cursor: "pointer",
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.75rem",
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -302,7 +304,7 @@ export default function Settings() {
                   >
                     <span
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.78rem",
                         color: ROLE_COLORS[user?.role] || "var(--gold)",
                         letterSpacing: "0.1em",
@@ -338,7 +340,7 @@ export default function Settings() {
               <div style={{ maxWidth: 420 }}>
                 <div
                   style={{
-                    background: "rgba(200,169,110,0.05)",
+                    background: "rgba(14,54,97,0.05)",
                     border: "1px solid var(--border)",
                     borderRadius: "var(--radius)",
                     padding: "0.85rem 1rem",
@@ -441,7 +443,7 @@ export default function Settings() {
                       <div style={{ textAlign: "left" }}>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.75rem",
                             letterSpacing: "0.1em",
                             color:
@@ -499,7 +501,7 @@ export default function Settings() {
                         border: `1px solid ${fontSize === size ? "var(--gold)" : "var(--border)"}`,
                         background:
                           fontSize === size
-                            ? "rgba(200,169,110,0.1)"
+                            ? "rgba(14,54,97,0.1)"
                             : "var(--bg-surface)",
                         color:
                           fontSize === size
@@ -507,7 +509,7 @@ export default function Settings() {
                             : "var(--text-secondary)",
                         borderRadius: "var(--radius)",
                         cursor: "pointer",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.75rem",
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
@@ -638,7 +640,7 @@ export default function Settings() {
                     >
                       <div
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.65rem",
                           color: "var(--text-muted)",
                           letterSpacing: "0.12em",
@@ -703,9 +705,12 @@ export default function Settings() {
                   </div>
                   <button
                     className="btn btn-danger"
-                    onClick={() => {
-                      if (confirm("Are you sure you want to sign out?"))
-                        logout();
+                    onClick={async () => {
+                      const ok = await confirm(
+                        "Are you sure you want to sign out?",
+                        { title: "Sign Out", confirmLabel: "Sign Out", variant: "warning" },
+                      );
+                      if (ok) logout();
                     }}
                   >
                     Sign Out

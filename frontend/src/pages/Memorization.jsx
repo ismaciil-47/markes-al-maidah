@@ -9,7 +9,9 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const STATUS_COLORS = {
   PENDING: "badge-warning",
@@ -161,6 +163,7 @@ export default function Memorization() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -232,7 +235,12 @@ export default function Memorization() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this target?")) return;
+    const ok = await confirm("Delete this target?", {
+      title: "Delete Target",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteMemorizationTarget(id);
       addToast("Target deleted");
@@ -327,35 +335,12 @@ export default function Memorization() {
       {/* Summary stats */}
       <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
         {[
-          { label: "Pending", value: counts.PENDING || 0, color: "#f59e0b" },
-          {
-            label: "In Progress",
-            value: counts.IN_PROGRESS || 0,
-            color: "var(--teal)",
-          },
-          {
-            label: "Achieved",
-            value: counts.ACHIEVED || 0,
-            color: "var(--gold)",
-          },
-          {
-            label: "Failed",
-            value: counts.FAILED || 0,
-            color: "var(--crimson)",
-          },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="stat-card">
-            <div className="stat-value" style={{ color, fontSize: "2rem" }}>
-              {value}
-            </div>
-            <div className="stat-label">{label}</div>
-            <div
-              className="separator"
-              style={{
-                background: `linear-gradient(90deg,${color},transparent)`,
-              }}
-            />
-          </div>
+          { label: "Pending", value: counts.PENDING || 0 },
+          { label: "In Progress", value: counts.IN_PROGRESS || 0 },
+          { label: "Achieved", value: counts.ACHIEVED || 0 },
+          { label: "Failed", value: counts.FAILED || 0 },
+        ].map(({ label, value }, i) => (
+          <StatCard key={label} label={label} value={value} index={i} />
         ))}
       </div>
 
@@ -403,7 +388,7 @@ export default function Memorization() {
                 {/* Student */}
                 <div
                   style={{
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                     fontSize: "0.95rem",
                     color: "var(--gold)",
                     marginBottom: "0.2rem",
@@ -440,7 +425,7 @@ export default function Memorization() {
                   >
                     <span
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.62rem",
                         color: "var(--text-muted)",
                         letterSpacing: "0.1em",
@@ -451,7 +436,7 @@ export default function Memorization() {
                     </span>
                     <span
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.62rem",
                         color: "var(--text-muted)",
                         letterSpacing: "0.1em",
@@ -505,7 +490,7 @@ export default function Memorization() {
                     </span>
                     <span
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         color: "var(--gold)",
                       }}
                     >
@@ -544,7 +529,7 @@ export default function Memorization() {
                       fontSize: "0.75rem",
                       color: overdue ? "var(--crimson)" : "var(--text-muted)",
                       marginBottom: "0.85rem",
-                      fontFamily: "'Cinzel',serif",
+                      fontFamily: "'Poppins',sans-serif",
                     }}
                   >
                     Due: {new Date(t.dueDate).toLocaleDateString()}
@@ -637,7 +622,7 @@ export default function Memorization() {
           >
             <div
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.68rem",
                 color: "var(--gold)",
                 letterSpacing: "0.12em",
@@ -694,7 +679,7 @@ export default function Memorization() {
           >
             <div
               style={{
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.68rem",
                 color: "var(--teal)",
                 letterSpacing: "0.12em",
@@ -838,14 +823,14 @@ export default function Memorization() {
                   borderRadius: "var(--radius)",
                   background:
                     updateForm.status === s
-                      ? "rgba(200,169,110,0.1)"
+                      ? "rgba(14,54,97,0.1)"
                       : "var(--bg-surface)",
                   color:
                     updateForm.status === s
                       ? "var(--gold)"
                       : "var(--text-secondary)",
                   cursor: "pointer",
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "0.72rem",
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
@@ -860,7 +845,7 @@ export default function Memorization() {
             style={{
               marginTop: "0.75rem",
               padding: "0.6rem",
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               borderRadius: "var(--radius)",
               fontSize: "0.78rem",
               color: "var(--text-muted)",

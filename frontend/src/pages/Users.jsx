@@ -10,14 +10,16 @@ import {
   restoreUser,
 } from "../api";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const ROLES = ["ADMIN", "TEACHER", "STUDENT", "PARENT"];
 const ROLE_COLORS = {
   ADMIN: "var(--gold)",
-  TEACHER: "var(--teal)",
-  STUDENT: "#a78bfa",
-  PARENT: "#f97316",
+  TEACHER: "var(--navy)",
+  STUDENT: "var(--navy-muted)",
+  PARENT: "#5a6b7d",
 };
 
 const emptyCreate = {
@@ -43,6 +45,7 @@ export default function Users() {
   const [createForm, setCreateForm] = useState(emptyCreate);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -158,12 +161,11 @@ export default function Users() {
 
   // SOFT DELETE — PUT /api/users/deleteTemp/:id
   const handleSoftDelete = async (u) => {
-    if (
-      !confirm(
-        `Soft-delete ${u.fullName}? They can be restored from the recycle bin.`,
-      )
-    )
-      return;
+    const ok = await confirm(
+      `Soft-delete ${u.fullName}? They can be restored from the recycle bin.`,
+      { title: "Move to Recycle Bin", confirmLabel: "Delete", variant: "warning" },
+    );
+    if (!ok) return;
     try {
       await softDeleteUser(u.id);
       addToast("User moved to recycle bin");
@@ -176,8 +178,11 @@ export default function Users() {
 
   // HARD DELETE — DELETE /api/users/delete/:id
   const handleHardDelete = async (u) => {
-    if (!confirm(`PERMANENTLY delete ${u.fullName}? This cannot be undone!`))
-      return;
+    const ok = await confirm(
+      `PERMANENTLY delete ${u.fullName}? This cannot be undone!`,
+      { title: "Permanent Delete", confirmLabel: "Delete Forever", variant: "danger" },
+    );
+    if (!ok) return;
     try {
       await deleteUserByAdmin(u.id);
       addToast("User permanently deleted");
@@ -226,31 +231,15 @@ export default function Users() {
 
       {/* Stats */}
       <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
-        {ROLES.map((role) => (
-          <div
+        {ROLES.map((role, i) => (
+          <StatCard
             key={role}
-            className="stat-card"
-            style={{
-              cursor: "pointer",
-              outline:
-                roleFilter === role ? `1px solid ${ROLE_COLORS[role]}` : "none",
-            }}
+            label={`${role}S`}
+            value={roleCounts[role] || 0}
+            index={i}
+            selected={roleFilter === role}
             onClick={() => setRoleFilter(roleFilter === role ? "" : role)}
-          >
-            <div
-              className="stat-value"
-              style={{ color: ROLE_COLORS[role], fontSize: "2rem" }}
-            >
-              {roleCounts[role] || 0}
-            </div>
-            <div className="stat-label">{role}S</div>
-            <div
-              className="separator"
-              style={{
-                background: `linear-gradient(90deg,${ROLE_COLORS[role]},transparent)`,
-              }}
-            />
-          </div>
+          />
         ))}
       </div>
 
@@ -299,12 +288,12 @@ export default function Users() {
                   borderRadius: 20,
                   border: `1px solid ${!roleFilter ? "var(--gold)" : "var(--border)"}`,
                   background: !roleFilter
-                    ? "rgba(200,169,110,0.1)"
+                    ? "rgba(14,54,97,0.1)"
                     : "transparent",
                   color: !roleFilter ? "var(--gold)" : "var(--text-secondary)",
                   cursor: "pointer",
                   fontSize: "0.75rem",
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                 }}
               >
                 All
@@ -325,7 +314,7 @@ export default function Users() {
                         : "var(--text-secondary)",
                     cursor: "pointer",
                     fontSize: "0.75rem",
-                    fontFamily: "'Cinzel',serif",
+                    fontFamily: "'Poppins',sans-serif",
                   }}
                 >
                   {r}
@@ -444,7 +433,7 @@ export default function Users() {
                         <td>
                           <span
                             style={{
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.68rem",
                               letterSpacing: "0.1em",
                               padding: "0.2rem 0.6rem",
@@ -588,7 +577,7 @@ export default function Users() {
                       <td>
                         <span
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.68rem",
                             color: ROLE_COLORS[u.role] || "var(--text-muted)",
                           }}
@@ -646,7 +635,7 @@ export default function Users() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
               padding: "0.75rem 1rem",
@@ -836,7 +825,7 @@ export default function Users() {
                           ? ROLE_COLORS[role]
                           : "var(--text-secondary)",
                       cursor: "pointer",
-                      fontFamily: "'Cinzel',serif",
+                      fontFamily: "'Poppins',sans-serif",
                       fontSize: "0.75rem",
                       letterSpacing: "0.1em",
                       transition: "all 0.15s",
@@ -885,7 +874,7 @@ export default function Users() {
             <span
               style={{
                 color: ROLE_COLORS[selected?.role],
-                fontFamily: "'Cinzel',serif",
+                fontFamily: "'Poppins',sans-serif",
                 fontSize: "0.82rem",
                 fontWeight: 700,
               }}
@@ -918,7 +907,7 @@ export default function Users() {
                       ? ROLE_COLORS[role]
                       : "var(--text-secondary)",
                   cursor: "pointer",
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "0.78rem",
                   letterSpacing: "0.1em",
                   transition: "all 0.15s",

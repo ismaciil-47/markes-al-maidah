@@ -16,7 +16,9 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const empty = {
   fullName: "",
@@ -47,6 +49,7 @@ export default function Students() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
   const navigate = useNavigate();
 
   const load = async () => {
@@ -134,8 +137,11 @@ export default function Students() {
   };
 
   const handleDelete = async (s) => {
-    if (!confirm(`Delete student ${s.user?.fullName}? This cannot be undone.`))
-      return;
+    const ok = await confirm(
+      `Delete student ${s.user?.fullName}? This cannot be undone.`,
+      { title: "Delete Student", confirmLabel: "Delete", variant: "danger" },
+    );
+    if (!ok) return;
     try {
       await deleteStudent(s.id);
       addToast("Student deleted");
@@ -235,29 +241,12 @@ export default function Students() {
 
       <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
         {[
-          { label: "Total", value: students.length, color: "var(--gold)" },
-          {
-            label: "Active",
-            value: students.filter((s) => s.active).length,
-            color: "var(--teal)",
-          },
-          {
-            label: "Male",
-            value: students.filter((s) => s.gender === "MALE").length,
-            color: "#60a5fa",
-          },
-          {
-            label: "Female",
-            value: students.filter((s) => s.gender === "FEMALE").length,
-            color: "#f472b6",
-          },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="stat-card">
-            <div className="stat-value" style={{ color, fontSize: "1.8rem" }}>
-              {value}
-            </div>
-            <div className="stat-label">{label}</div>
-          </div>
+          { label: "Total", value: students.length },
+          { label: "Active", value: students.filter((s) => s.active).length },
+          { label: "Male", value: students.filter((s) => s.gender === "MALE").length },
+          { label: "Female", value: students.filter((s) => s.gender === "FEMALE").length },
+        ].map(({ label, value }, i) => (
+          <StatCard key={label} label={label} value={value} index={i} />
         ))}
       </div>
 
@@ -460,7 +449,7 @@ export default function Students() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
               padding: "0.75rem 1rem",

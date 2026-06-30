@@ -9,6 +9,7 @@ import {
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 export default function Classes() {
   const [classes, setClasses] = useState([]);
@@ -19,6 +20,7 @@ export default function Classes() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -69,7 +71,12 @@ export default function Classes() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this class?")) return;
+    const ok = await confirm("Delete this class?", {
+      title: "Delete Class",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteClass(id);
       addToast("Class deleted");
@@ -120,7 +127,7 @@ export default function Classes() {
             <div key={c.id} className="card">
               <div
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "1.05rem",
                   color: "var(--gold)",
                   marginBottom: "0.5rem",

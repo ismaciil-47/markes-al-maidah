@@ -17,6 +17,7 @@ import {
 } from "../api";
 import { useToast, ToastContainer } from "../components/Toast";
 import PrintButton from "../components/PrintButton";
+import StatCard from "../components/StatCard";
 
 const TABS = [
   { key: "payments", label: "Payments", icon: "◇" },
@@ -27,23 +28,14 @@ const TABS = [
   { key: "exams", label: "Exams", icon: "◈" },
 ];
 
-const Stat = ({ label, value, color = "#c8a96e" }) => (
-  <div className="stat-card">
-    <div className="stat-value" style={{ color, fontSize: "1.5rem" }}>
-      {value}
-    </div>
-    <div className="stat-label">{label}</div>
-    <div
-      className="separator"
-      style={{ background: `linear-gradient(90deg,${color},transparent)` }}
-    />
-  </div>
+const Stat = ({ label, value, index = 0 }) => (
+  <StatCard label={label} value={value} index={index} />
 );
 
 const SectionTitle = ({ children }) => (
   <div
     style={{
-      fontFamily: "'Cinzel',serif",
+      fontFamily: "'Poppins',sans-serif",
       fontSize: "0.75rem",
       letterSpacing: "0.15em",
       textTransform: "uppercase",
@@ -177,7 +169,7 @@ function PaymentReport() {
                   }}
                 >
                   <span style={{ color: "var(--text-secondary)" }}>{l}</span>
-                  <span style={{ color: col, fontFamily: "'Cinzel',serif" }}>
+                  <span style={{ color: col, fontFamily: "'Poppins',sans-serif" }}>
                     {c} ({pct}%)
                   </span>
                 </div>
@@ -250,7 +242,7 @@ function PaymentReport() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontWeight: 600,
                       }}
                     >
@@ -393,18 +385,18 @@ function SalaryReport() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                       }}
                     >
                       ${t.salary?.toLocaleString()}
                     </td>
-                    <td style={{ fontFamily: "'Cinzel',serif" }}>
+                    <td style={{ fontFamily: "'Poppins',sans-serif" }}>
                       ${billed.toLocaleString()}
                     </td>
                     <td
                       style={{
                         color: "var(--teal)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                       }}
                     >
                       ${paid.toLocaleString()}
@@ -413,7 +405,7 @@ function SalaryReport() {
                       style={{
                         color:
                           billed - paid > 0 ? "var(--crimson)" : "var(--teal)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                       }}
                     >
                       ${(billed - paid).toLocaleString()}
@@ -482,7 +474,7 @@ function HalaqaReport() {
             (s, h) => s + (h._count?.students ?? h.students?.length ?? 0),
             0,
           )}
-          color="#a78bfa"
+          color="#0E3661"
         />
       </div>
       <div className="card" style={{ padding: 0 }}>
@@ -566,7 +558,7 @@ function HalaqaReport() {
                       </td>
                       <td
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           color: "var(--gold)",
                         }}
                       >
@@ -717,7 +709,7 @@ function SubcisReport() {
                     <td
                       style={{
                         color: "var(--gold)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "0.82rem",
                       }}
                     >
@@ -882,7 +874,7 @@ function AttendanceReport() {
                           <span
                             style={{
                               color: col,
-                              fontFamily: "'Cinzel',serif",
+                              fontFamily: "'Poppins',sans-serif",
                               fontSize: "0.82rem",
                             }}
                           >
@@ -1010,7 +1002,7 @@ function ExamReport() {
                             : avg >= 50
                               ? "#f59e0b"
                               : "var(--crimson)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontWeight: 600,
                       }}
                     >
@@ -1019,7 +1011,7 @@ function ExamReport() {
                     <td
                       style={{
                         color: "var(--teal)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                       }}
                     >
                       {high || "—"}
@@ -1027,7 +1019,7 @@ function ExamReport() {
                     <td
                       style={{
                         color: "var(--crimson)",
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                       }}
                     >
                       {low || "—"}
@@ -1084,7 +1076,7 @@ export default function Reports() {
             style={{
               color: "var(--text-muted)",
               fontSize: "0.78rem",
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               letterSpacing: "0.05em",
             }}
           >
@@ -1123,7 +1115,7 @@ export default function Reports() {
                   : "2px solid transparent",
               color: activeTab === key ? "var(--gold)" : "var(--text-muted)",
               cursor: "pointer",
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               fontSize: "0.72rem",
               letterSpacing: "0.1em",
               textTransform: "uppercase",

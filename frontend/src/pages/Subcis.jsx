@@ -10,7 +10,9 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
+import StatCard from "../components/StatCard";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 const JUZ = Array.from({ length: 30 }, (_, i) => `Juz ${i + 1}`);
 const LEVELS = ["GOOD", "AVERAGE", "BAD"];
@@ -50,6 +52,7 @@ export default function Subcis() {
   });
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -139,7 +142,12 @@ export default function Subcis() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this session?")) return;
+    const ok = await confirm("Delete this session?", {
+      title: "Delete Session",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteSubcis(id);
       addToast("Deleted");
@@ -208,23 +216,12 @@ export default function Subcis() {
 
       <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
         {[
-          { label: "Total", value: total, color: "var(--gold)" },
-          { label: "Good", value: goodCount, color: "var(--teal)" },
-          { label: "Average", value: avgCount, color: "#f59e0b" },
-          { label: "Needs Work", value: badCount, color: "var(--crimson)" },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="stat-card">
-            <div className="stat-value" style={{ color, fontSize: "1.8rem" }}>
-              {value}
-            </div>
-            <div className="stat-label">{label}</div>
-            <div
-              className="separator"
-              style={{
-                background: `linear-gradient(90deg,${color},transparent)`,
-              }}
-            />
-          </div>
+          { label: "Total", value: total },
+          { label: "Good", value: goodCount },
+          { label: "Average", value: avgCount },
+          { label: "Needs Work", value: badCount },
+        ].map(({ label, value }, i) => (
+          <StatCard key={label} label={label} value={value} index={i} />
         ))}
       </div>
 
@@ -236,7 +233,7 @@ export default function Subcis() {
         >
           <div
             style={{
-              fontFamily: "'Cinzel',serif",
+              fontFamily: "'Poppins',sans-serif",
               fontSize: "0.68rem",
               color: "var(--text-muted)",
               letterSpacing: "0.15em",
@@ -388,7 +385,7 @@ export default function Subcis() {
                     <td>
                       <span
                         style={{
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "0.75rem",
                           background: "var(--bg-surface)",
                           border: "1px solid var(--border)",
@@ -469,7 +466,7 @@ export default function Subcis() {
         >
           <div
             style={{
-              background: "rgba(200,169,110,0.05)",
+              background: "rgba(14,54,97,0.05)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
               padding: "0.75rem 1rem",

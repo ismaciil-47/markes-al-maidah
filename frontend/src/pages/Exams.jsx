@@ -11,6 +11,7 @@ import {
 import { parseList } from "../api/helpers";
 import Modal from "../components/Modal";
 import { useToast, ToastContainer } from "../components/Toast";
+import { useConfirm } from "../context/ConfirmContext";
 
 export default function Exams() {
   const [exams, setExams] = useState([]);
@@ -25,6 +26,7 @@ export default function Exams() {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const { toasts, addToast } = useToast();
+  const confirm = useConfirm();
 
   const load = async () => {
     setLoading(true);
@@ -68,7 +70,12 @@ export default function Exams() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this exam?")) return;
+    const ok = await confirm("Delete this exam?", {
+      title: "Delete Exam",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     try {
       await deleteExam(id);
       addToast("Exam deleted");

@@ -1,5 +1,6 @@
-// const BASE_URL = "http://localhost:8081/api";
-const BASE_URL = "https://markiz-management-system-server.vercel.app/api";
+const BASE_URL = "http://localhost:8081/api";
+// const BASE_URL = "https://markiz-management-system-server.vercel.app/api";
+const LIST_LIMIT = 500;
 const getToken = () => localStorage.getItem("token");
 
 const request = async (method, path, body = null, isFormData = false) => {
@@ -65,7 +66,8 @@ export const refreshToken = () => request("GET", "/users/refresh");
 // PATCH  /api/teachers/deActive/:id
 // PATCH  /api/teachers/active/:id
 export const createTeacher = (b) => request("POST", "/teachers/create", b);
-export const getAllTeachers = () => request("GET", "/teachers/getAll");
+export const getAllTeachers = () =>
+  request("GET", `/teachers/getAll?limit=${LIST_LIMIT}`);
 export const getTeacherById = (id) =>
   request("GET", `/teachers/getTeacher/${id}`);
 export const updateTeacher = (b) => request("PATCH", "/teachers/update", b); // body: { id, salary }
@@ -92,7 +94,8 @@ export const getStudentsOfTeacher = (id) =>
 // PATCH  /api/students/active/:id     → sets active=false (CONFUSING but correct per controller)
 // PATCH  /api/students/deActive/:id   → sets active=true
 export const createStudent = (b) => request("POST", "/students/create", b);
-export const getAllStudents = () => request("GET", "/students/getAll");
+export const getAllStudents = () =>
+  request("GET", `/students/getAll?limit=${LIST_LIMIT}`);
 export const getStudentById = (id) =>
   request("GET", `/students/getStudent/${id}`);
 export const updateStudent = (id, b) =>
@@ -127,7 +130,8 @@ export const removeStudentHalaqaLeader = (id) =>
 
 // ─── Classes ─────────────────────────────────────────────────────
 export const createClass = (b) => request("POST", "/classes/create", b);
-export const getAllClasses = () => request("GET", "/classes/getAll");
+export const getAllClasses = () =>
+  request("GET", `/classes/getAll?limit=${LIST_LIMIT}`);
 export const getClassById = (id) => request("GET", `/classes/getClass/${id}`);
 export const updateClass = (id, b) =>
   request("PATCH", `/classes/update/${id}`, b);
@@ -149,7 +153,8 @@ export const getClassResultsSummary = (id) =>
 
 // ─── Halaqas ─────────────────────────────────────────────────────
 export const createHalaqa = (b) => request("POST", "/halaqas/create", b);
-export const getAllHalaqas = () => request("GET", "/halaqas/getAll");
+export const getAllHalaqas = () =>
+  request("GET", `/halaqas/getAll?limit=${LIST_LIMIT}`);
 export const updateHalaqa = (id, b) =>
   request("PATCH", `/halaqas/update/${id}`, b);
 export const deleteHalaqa = (id) => request("DELETE", `/halaqas/delete/${id}`);
@@ -158,7 +163,7 @@ export const getAllStudentsHalaqa = (id) =>
 export const setHalaqaLeader = (id, b) =>
   request("PATCH", `/halaqas/setLeader/${id}`, b);
 export const removeHalaqaLeader = (id) =>
-  request("DELETE", `/halaqas/deleteLeader/${id}`);
+  request("PATCH", `/halaqas/removeHalaqaLeader/${id}`);
 export const changeHalaqaTeacher = (id, b) =>
   request("PATCH", `/halaqas/changeTeacher/${id}`, b);
 export const getHalaqaSubcisProgress = (id) =>
@@ -176,7 +181,7 @@ export const updateAttendanceStudent = (id, b) =>
 export const deleteAttendance = (id) =>
   request("DELETE", `/attendances/delete/${id}`);
 export const getClassStudentsAttendance = (id) =>
-  request("GET", `/attendances/getAttendance/${id}`);
+  request("GET", `/attendances/getAttendance/${id}?limit=${LIST_LIMIT}`);
 export const markAttendanceTeacher = (b) =>
   request("POST", "/attendances/teacherAttendance", b);
 export const updateAttendanceTeacher = (id, b) =>
@@ -188,7 +193,8 @@ export const getAllTeachersAttendance = () =>
 
 // ─── Exams ───────────────────────────────────────────────────────
 export const createExam = (b) => request("POST", "/exams/create", b);
-export const getAllExams = () => request("GET", "/exams/getAll");
+export const getAllExams = () =>
+  request("GET", `/exams/getAll?limit=${LIST_LIMIT}`);
 export const updateExam = (id, b) => request("PATCH", `/exams/update/${id}`, b);
 export const deleteExam = (id) => request("DELETE", `/exams/delete/${id}`);
 
@@ -203,7 +209,8 @@ export const getExamResults = (id) =>
 
 // ─── Payments ────────────────────────────────────────────────────
 export const createPayment = (b) => request("POST", "/payments/create", b);
-export const getAllPayments = () => request("GET", "/payments/getAllPayment");
+export const getAllPayments = () =>
+  request("GET", `/payments/getAllPayment?limit=${LIST_LIMIT}`);
 export const updatePaymentStatus = (id, b) =>
   request("PATCH", `/payments/update/${id}`, b);
 export const deletePayment = (id) =>
@@ -217,7 +224,8 @@ export const getUnpaidClass = () => request("GET", "/payments/getUnpaidClass");
 
 // ─── Parents ─────────────────────────────────────────────────────
 export const createParent = (b) => request("POST", "/parents/create", b);
-export const getAllParents = () => request("GET", "/parents/getAll");
+export const getAllParents = () =>
+  request("GET", `/parents/getAll?limit=${LIST_LIMIT}`);
 export const getParentById = (id) =>
   request("GET", `/parents/getParentById/${id}`);
 export const updateParent = (id, b) =>
@@ -230,7 +238,8 @@ export const getParentPaymentHistory = (id) =>
 
 // ─── Schedule ────────────────────────────────────────────────────
 export const createSchedule = (b) => request("POST", "/schedule/create", b);
-export const getAllSchedules = () => request("GET", "/schedule/getAll");
+export const getAllSchedules = () =>
+  request("GET", `/schedule/getAll?limit=${LIST_LIMIT}`);
 export const updateSchedule = (id, b) =>
   request("PATCH", `/schedule/update/${id}`, b);
 export const deleteSchedule = (id) =>

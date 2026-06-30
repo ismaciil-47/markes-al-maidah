@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useToast, ToastContainer } from "../components/Toast";
+import StatCard from "../components/StatCard";
 
 const BASE = "http://localhost:8081/api";
 const tFetch = async (path) => {
@@ -13,17 +14,8 @@ const tFetch = async (path) => {
   return d;
 };
 
-const Stat = ({ label, value, color = "var(--gold)" }) => (
-  <div className="stat-card">
-    <div className="stat-value" style={{ color, fontSize: "2rem" }}>
-      {value}
-    </div>
-    <div className="stat-label">{label}</div>
-    <div
-      className="separator"
-      style={{ background: `linear-gradient(90deg,${color},transparent)` }}
-    />
-  </div>
+const Stat = ({ label, value, index = 0 }) => (
+  <StatCard label={label} value={value} index={index} />
 );
 
 const InfoRow = ({ label, value }) => (
@@ -33,14 +25,14 @@ const InfoRow = ({ label, value }) => (
       justifyContent: "space-between",
       alignItems: "center",
       padding: "0.55rem 0",
-      borderBottom: "1px solid rgba(200,169,110,0.08)",
+      borderBottom: "1px solid rgba(14,54,97,0.08)",
     }}
   >
     <span
       style={{
         fontSize: "0.78rem",
         color: "var(--text-muted)",
-        fontFamily: "'Cinzel',serif",
+        fontFamily: "'Poppins',sans-serif",
         letterSpacing: "0.08em",
         textTransform: "uppercase",
       }}
@@ -249,13 +241,13 @@ export default function ParentPortal() {
                 <Stat
                   label="Recent Payments"
                   value={payments.length}
-                  color="#a78bfa"
+                  color="#0E3661"
                 />
               </div>
 
               <h2
                 style={{
-                  fontFamily: "'Cinzel',serif",
+                  fontFamily: "'Poppins',sans-serif",
                   fontSize: "0.85rem",
                   letterSpacing: "0.15em",
                   textTransform: "uppercase",
@@ -303,7 +295,7 @@ export default function ParentPortal() {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontFamily: "'Cinzel',serif",
+                          fontFamily: "'Poppins',sans-serif",
                           fontSize: "1.3rem",
                           color:
                             child.gender === "FEMALE" ? "#f472b6" : "#60a5fa",
@@ -315,7 +307,7 @@ export default function ParentPortal() {
                       <div style={{ flex: 1 }}>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.95rem",
                             color: "var(--gold)",
                             marginBottom: "0.2rem",
@@ -454,7 +446,7 @@ export default function ParentPortal() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         padding: "0.6rem 0",
-                        borderBottom: "1px solid rgba(200,169,110,0.08)",
+                        borderBottom: "1px solid rgba(14,54,97,0.08)",
                       }}
                     >
                       <div
@@ -474,7 +466,7 @@ export default function ParentPortal() {
                       >
                         <span
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             color: "var(--gold)",
                             fontWeight: 600,
                           }}
@@ -528,7 +520,7 @@ export default function ParentPortal() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontFamily: "'Cinzel',serif",
+                      fontFamily: "'Poppins',sans-serif",
                       fontSize: "1.5rem",
                       color:
                         selectedChild.gender === "FEMALE"
@@ -542,7 +534,7 @@ export default function ParentPortal() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                       style={{
-                        fontFamily: "'Cinzel',serif",
+                        fontFamily: "'Poppins',sans-serif",
                         fontSize: "1.1rem",
                         color: "var(--text-primary)",
                         marginBottom: "0.3rem",
@@ -602,7 +594,7 @@ export default function ParentPortal() {
                       >
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "1.3rem",
                             fontWeight: 700,
                             color: attColor,
@@ -612,7 +604,7 @@ export default function ParentPortal() {
                         </div>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.6rem",
                             color: "var(--text-muted)",
                             letterSpacing: "0.1em",
@@ -636,7 +628,7 @@ export default function ParentPortal() {
                       >
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "1.3rem",
                             fontWeight: 700,
                             color:
@@ -649,7 +641,7 @@ export default function ParentPortal() {
                         </div>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.6rem",
                             color: "var(--text-muted)",
                             letterSpacing: "0.1em",
@@ -673,7 +665,7 @@ export default function ParentPortal() {
                       >
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "1.3rem",
                             fontWeight: 700,
                             color: "var(--gold)",
@@ -683,7 +675,7 @@ export default function ParentPortal() {
                         </div>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.6rem",
                             color: "var(--text-muted)",
                             letterSpacing: "0.1em",
@@ -775,7 +767,7 @@ export default function ParentPortal() {
                       >
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "2.5rem",
                             fontWeight: 700,
                             color: attColor,
@@ -785,7 +777,7 @@ export default function ParentPortal() {
                         </div>
                         <div
                           style={{
-                            fontFamily: "'Cinzel',serif",
+                            fontFamily: "'Poppins',sans-serif",
                             fontSize: "0.65rem",
                             color: "var(--text-muted)",
                             letterSpacing: "0.12em",
@@ -879,7 +871,7 @@ export default function ParentPortal() {
                           >
                             <div
                               style={{
-                                fontFamily: "'Cinzel',serif",
+                                fontFamily: "'Poppins',sans-serif",
                                 fontSize: "1.4rem",
                                 fontWeight: 700,
                                 color,
@@ -889,7 +881,7 @@ export default function ParentPortal() {
                             </div>
                             <div
                               style={{
-                                fontFamily: "'Cinzel',serif",
+                                fontFamily: "'Poppins',sans-serif",
                                 fontSize: "0.62rem",
                                 color: "var(--text-muted)",
                                 letterSpacing: "0.1em",
@@ -1089,7 +1081,7 @@ export default function ParentPortal() {
                                   </td>
                                   <td
                                     style={{
-                                      fontFamily: "'Cinzel',serif",
+                                      fontFamily: "'Poppins',sans-serif",
                                       fontWeight: 700,
                                       color: gc,
                                       fontSize: "1rem",
@@ -1100,7 +1092,7 @@ export default function ParentPortal() {
                                   <td>
                                     <span
                                       style={{
-                                        fontFamily: "'Cinzel',serif",
+                                        fontFamily: "'Poppins',sans-serif",
                                         fontWeight: 700,
                                         color: gc,
                                         fontSize: "1.1rem",
@@ -1182,7 +1174,7 @@ export default function ParentPortal() {
                                 <td
                                   style={{
                                     color: "var(--gold)",
-                                    fontFamily: "'Cinzel',serif",
+                                    fontFamily: "'Poppins',sans-serif",
                                     fontWeight: 600,
                                   }}
                                 >
@@ -1282,7 +1274,7 @@ export default function ParentPortal() {
                                 <td
                                   style={{
                                     color: "var(--gold)",
-                                    fontFamily: "'Cinzel',serif",
+                                    fontFamily: "'Poppins',sans-serif",
                                     fontWeight: 600,
                                   }}
                                 >

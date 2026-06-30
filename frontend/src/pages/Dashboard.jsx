@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getAllStudents,
@@ -8,24 +8,78 @@ import {
 } from "../api";
 import { parseList } from "../api/helpers";
 import { useAuth } from "../context/AuthContext";
+import StatCard from "../components/StatCard";
 
-const ROLE_COLORS = {
-  ADMIN: "var(--gold)",
-  TEACHER: "var(--teal)",
-  STUDENT: "#a78bfa",
-  PARENT: "#f97316",
+const StatIcons = {
+  students: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 12v5c0 1.1 2.7 2 6 2s6-.9 6-2v-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  teachers: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+      <circle cx="12" cy="7" r="4" />
+      <path d="M5.5 21v-1a6.5 6.5 0 0 1 13 0v1" strokeLinecap="round" />
+      <path d="M17 11l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  classes: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 9h18M9 4v16" strokeLinecap="round" />
+    </svg>
+  ),
+  halaqas: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2" strokeLinecap="round" />
+    </svg>
+  ),
 };
+
+const TABLE_CONFIG = {
+  students: {
+    label: "Students",
+    href: "/students",
+    variant: "stat-card--students",
+    columns: ["#", "Name", "Email", "Gender", "Class", "Status"],
+  },
+  teachers: {
+    label: "Teachers",
+    href: "/teachers",
+    variant: "stat-card--teachers",
+    columns: ["#", "Name", "Email", "Phone", "Salary", "Status"],
+  },
+  classes: {
+    label: "Classes",
+    href: "/classes",
+    variant: "stat-card--classes",
+    columns: ["#", "Class", "Teacher", "Students", "Halaqas"],
+  },
+  halaqas: {
+    label: "Halaqas",
+    href: "/halaqas",
+    variant: "stat-card--halaqas",
+    columns: ["#", "Halaqa", "Teacher", "Class", "Leader", "Students"],
+  },
+};
+
+const PREVIEW_LIMIT = 8;
 
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState({
-    students: 0,
-    teachers: 0,
-    classes: 0,
-    halaqas: 0,
-  });
+  const tableRef = useRef(null);
+  const [activeTable, setActiveTable] = useState("students");
   const [loading, setLoading] = useState(true);
+  const [lists, setLists] = useState({
+    students: [],
+    teachers: [],
+    classes: [],
+    halaqas: [],
+  });
 
   useEffect(() => {
     Promise.allSettled([
@@ -35,15 +89,29 @@ export default function Dashboard() {
       getAllHalaqas(),
     ])
       .then(([s, t, c, h]) => {
-        setStats({
-          students: parseList(s.value).length,
-          teachers: parseList(t.value).length,
-          classes: parseList(c.value).length,
-          halaqas: parseList(h.value).length,
+        setLists({
+          students: parseList(s.value),
+          teachers: parseList(t.value),
+          classes: parseList(c.value),
+          halaqas: parseList(h.value),
         });
       })
       .finally(() => setLoading(false));
   }, []);
+
+  const statCards = [
+    { key: "students", ...TABLE_CONFIG.students, value: lists.students.length },
+    { key: "teachers", ...TABLE_CONFIG.teachers, value: lists.teachers.length },
+    { key: "classes", ...TABLE_CONFIG.classes, value: lists.classes.length },
+    { key: "halaqas", ...TABLE_CONFIG.halaqas, value: lists.halaqas.length },
+  ];
+
+  const handleCardClick = (key) => {
+    setActiveTable(key);
+    requestAnimationFrame(() => {
+      tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   const quickLinks = [
     { href: "/students", label: "Register Student", icon: "◎" },
@@ -65,194 +133,198 @@ export default function Dashboard() {
     { href: "/users", label: "Users", icon: "⊛" },
   ];
 
+  const active = TABLE_CONFIG[activeTable];
+  const rows = lists[activeTable].slice(0, PREVIEW_LIMIT);
+  const total = lists[activeTable].length;
+
+  const renderRows = () => {
+    if (loading) {
+      return (
+        <tr className="loading-row">
+          <td colSpan={active.columns.length}>
+            <span className="spinner" />
+          </td>
+        </tr>
+      );
+    }
+
+    if (rows.length === 0) {
+      return (
+        <tr>
+          <td colSpan={active.columns.length}>
+            <div className="empty-state">
+              <div className="empty-state-text">No {active.label.toLowerCase()} found</div>
+            </div>
+          </td>
+        </tr>
+      );
+    }
+
+    if (activeTable === "students") {
+      return rows.map((s, i) => (
+        <tr key={s.id}>
+          <td>{i + 1}</td>
+          <td>{s.user?.fullName || "—"}</td>
+          <td>{s.user?.email || "—"}</td>
+          <td>{s.gender || "—"}</td>
+          <td>{s.class?.name || "—"}</td>
+          <td>
+            <span className={`badge ${s.active ? "badge-success" : "badge-danger"}`}>
+              {s.active ? "Active" : "Inactive"}
+            </span>
+          </td>
+        </tr>
+      ));
+    }
+
+    if (activeTable === "teachers") {
+      return rows.map((t, i) => (
+        <tr key={t.id}>
+          <td>{i + 1}</td>
+          <td>{t.user?.fullName || "—"}</td>
+          <td>{t.user?.email || "—"}</td>
+          <td>{t.user?.phone || "—"}</td>
+          <td>${(t.salary || 0).toLocaleString()}</td>
+          <td>
+            <span
+              className={`badge ${t.user?.isActive !== false ? "badge-success" : "badge-danger"}`}
+            >
+              {t.user?.isActive !== false ? "Active" : "Inactive"}
+            </span>
+          </td>
+        </tr>
+      ));
+    }
+
+    if (activeTable === "classes") {
+      return rows.map((c, i) => (
+        <tr key={c.id}>
+          <td>{i + 1}</td>
+          <td>{c.name}</td>
+          <td>{c.teacher?.user?.fullName || "—"}</td>
+          <td>{c._count?.students ?? 0}</td>
+          <td>{c._count?.halaqas ?? 0}</td>
+        </tr>
+      ));
+    }
+
+    return rows.map((h, i) => (
+      <tr key={h.id}>
+        <td>{i + 1}</td>
+        <td>{h.name}</td>
+        <td>{h.teacher?.user?.fullName || "—"}</td>
+        <td>{h.class?.name || "—"}</td>
+        <td>{h.leader?.user?.fullName || "—"}</td>
+        <td>{h._count?.students ?? 0}</td>
+      </tr>
+    ));
+  };
+
   return (
     <div className="page-wrapper">
-      {/* Welcome */}
-      <div style={{ marginBottom: "2rem" }}>
-        <div
-          style={{
-            fontFamily: "'Noto Naskh Arabic',serif",
-            fontSize: "1.05rem",
-            color: "var(--gold-dim)",
-            marginBottom: "0.3rem",
-          }}
-        >
-          السلام عليكم ورحمة الله
-        </div>
-        <h1
-          style={{
-            fontFamily: "'Cinzel',serif",
-            fontSize: "1.7rem",
-            fontWeight: 700,
-            color: "var(--text-primary)",
-            letterSpacing: "0.04em",
-          }}
-        >
-          Welcome back, {user?.fullName?.split(" ")[0] || "Admin"}
+      <section className="dashboard-hero">
+        <p className="dashboard-hero__greeting">السلام عليكم ورحمة الله</p>
+        <h1 className="dashboard-hero__title">
+          Welcome back,{" "}
+          <span>{user?.fullName?.split(" ")[0] || "Admin"}</span>
         </h1>
-        <p
-          style={{
-            color: "var(--text-secondary)",
-            marginTop: "0.25rem",
-            fontSize: "0.95rem",
-          }}
-        >
-          Here's an overview of Markiz Islamic School
+        <p className="dashboard-hero__subtitle">
+          Here&apos;s an overview of Markiz Islamic School
         </p>
-      </div>
+      </section>
 
-      {/* Stats */}
-      <div className="grid-4" style={{ marginBottom: "2rem" }}>
-        {[
-          {
-            label: "Students",
-            value: stats.students,
-            icon: "◎",
-            color: "#60a5fa",
-            href: "/students",
-          },
-          {
-            label: "Teachers",
-            value: stats.teachers,
-            icon: "✦",
-            color: "var(--teal)",
-            href: "/teachers",
-          },
-          {
-            label: "Classes",
-            value: stats.classes,
-            icon: "▦",
-            color: "var(--gold)",
-            href: "/classes",
-          },
-          {
-            label: "Halaqas",
-            value: stats.halaqas,
-            icon: "◉",
-            color: "#a78bfa",
-            href: "/halaqas",
-          },
-        ].map(({ label, value, icon, color, href }) => (
-          <div
-            key={label}
-            className="stat-card"
-            style={{ cursor: "pointer" }}
-            onClick={() => navigate(href)}
-          >
-            <div className="stat-icon" style={{ color, opacity: 0.5 }}>
-              {icon}
-            </div>
-            <div className="stat-value" style={{ color, fontSize: "2.2rem" }}>
-              {loading ? "—" : value}
-            </div>
-            <div className="stat-label">{label}</div>
-            <div
-              className="separator"
-              style={{
-                background: `linear-gradient(90deg,${color},transparent)`,
-              }}
-            />
-          </div>
+      <section className="grid-4 dashboard-stats" aria-label="School statistics">
+        {statCards.map(({ key, label, value, variant }) => (
+          <StatCard
+            key={key}
+            label={label}
+            value={loading ? "—" : value}
+            variant={variant}
+            icon={StatIcons[key]}
+            selected={activeTable === key}
+            onClick={() => handleCardClick(key)}
+          />
         ))}
-      </div>
+      </section>
 
-      <div className="grid-2">
-        {/* Quick Actions */}
+      <section
+        ref={tableRef}
+        className={`dashboard-table-panel dashboard-table-panel--${activeTable}`}
+        aria-label={`${active.label} table`}
+      >
+        <div className="dashboard-table-panel__header">
+          <h2 className="dashboard-table-panel__title">{active.label} Table</h2>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => navigate(active.href)}
+          >
+            View all {total} →
+          </button>
+        </div>
+        <div className="card" style={{ padding: 0 }}>
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  {active.columns.map((col) => (
+                    <th key={col}>{col}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>{renderRows()}</tbody>
+            </table>
+          </div>
+        </div>
+        {!loading && total > PREVIEW_LIMIT && (
+          <p className="dashboard-table-panel__hint">
+            Showing {PREVIEW_LIMIT} of {total}.{" "}
+            <button
+              type="button"
+              className="dashboard-table-panel__link"
+              onClick={() => navigate(active.href)}
+            >
+              Open full table
+            </button>
+          </p>
+        )}
+      </section>
+
+      <section className="dashboard-panels">
         <div className="card">
           <div className="card-header">Quick Actions</div>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}
-          >
+          <div className="dashboard-link-list">
             {quickLinks.map(({ href, label, icon }) => (
-              <a
+              <button
                 key={href}
-                href={href}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  padding: "0.75rem 1rem",
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  color: "var(--text-primary)",
-                  textDecoration: "none",
-                  fontFamily: "'Crimson Pro',serif",
-                  fontSize: "0.95rem",
-                  transition: "all 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "var(--gold-dim)";
-                  e.currentTarget.style.color = "var(--gold)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border)";
-                  e.currentTarget.style.color = "var(--text-primary)";
-                }}
+                type="button"
+                className="dashboard-link"
+                onClick={() => navigate(href)}
               >
-                <span
-                  style={{
-                    color: "var(--gold)",
-                    fontFamily: "'Cinzel',serif",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  {icon}
-                </span>
-                {label}
-              </a>
+                <span className="dashboard-link__icon">{icon}</span>
+                <span>{label}</span>
+              </button>
             ))}
           </div>
         </div>
 
-        {/* Modules */}
         <div className="card">
           <div className="card-header">All Modules</div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "0.5rem",
-            }}
-          >
+          <div className="dashboard-modules">
             {modules.map(({ href, label, icon }) => (
-              <a
+              <button
                 key={href}
-                href={href}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  padding: "0.65rem 0.85rem",
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  color: "var(--text-secondary)",
-                  textDecoration: "none",
-                  fontFamily: "'Cinzel',serif",
-                  fontSize: "0.72rem",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  transition: "all 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = "var(--gold)";
-                  e.currentTarget.style.borderColor = "var(--gold-dim)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = "var(--text-secondary)";
-                  e.currentTarget.style.borderColor = "var(--border)";
-                }}
+                type="button"
+                className="dashboard-module"
+                onClick={() => navigate(href)}
               >
-                <span style={{ opacity: 0.7, fontSize: "0.85rem" }}>
-                  {icon}
-                </span>
-                {label}
-              </a>
+                <span className="dashboard-module__icon">{icon}</span>
+                <span>{label}</span>
+              </button>
             ))}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

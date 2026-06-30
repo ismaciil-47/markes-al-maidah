@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ConfirmProvider } from "./context/ConfirmContext";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -37,10 +38,9 @@ const Spinner = () => (
       alignItems: "center",
       justifyContent: "center",
       height: "100vh",
-      background: "#070c18",
-      color: "#c8a96e",
-      fontFamily: "'Cinzel',serif",
-      letterSpacing: "0.2em",
+      background: "var(--bg-deep, #ffffff)",
+      color: "var(--color-deep, #141b2d)",
+      fontFamily: "var(--font-sans, 'Poppins', sans-serif)",
     }}
   >
     <div style={{ textAlign: "center" }}>
@@ -48,14 +48,16 @@ const Spinner = () => (
         style={{
           width: 48,
           height: 48,
-          border: "3px solid #c8a96e",
+          border: "3px solid #0E3661",
           borderTopColor: "transparent",
           borderRadius: "50%",
           animation: "spin 0.8s linear infinite",
           margin: "0 auto 1rem",
         }}
       />
-      LOADING...
+      <span style={{ color: "#0E3661", fontWeight: 600, fontSize: "1rem" }}>
+        Loading...
+      </span>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   </div>
@@ -91,6 +93,7 @@ const RoleHome = () => {
 export default function App() {
   return (
     <AuthProvider>
+      <ConfirmProvider>
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
@@ -293,6 +296,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </ConfirmProvider>
     </AuthProvider>
   );
 }
